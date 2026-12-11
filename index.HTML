@@ -1,0 +1,1278 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>find your game — ค้นหาเกมที่ใช่สำหรับคุณ</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&family=Space+Grotesk:wght@600;700;800&display=swap" rel="stylesheet">
+  <style>
+:root {
+  --bg: #0d111a;
+  --bg-card: #151b28;
+  --bg-card-hover: #1b2334;
+  --border: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(124, 92, 255, 0.45);
+  --text: #f3f6fc;
+  --text-muted: #9aa6be;
+  --accent: #7c5cff;
+  --accent-2: #2be4ac;
+  --accent-glow: rgba(124, 92, 255, 0.35);
+  --radius: 16px;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: 'Noto Sans Thai', system-ui, -apple-system, sans-serif;
+  background-color: var(--bg);
+  color: var(--text);
+  line-height: 1.6;
+  min-height: 100vh;
+  overflow-x: hidden;
+  position: relative;
+}
+
+/* พื้นหลังธีมเกมแบบตารางเรียบง่าย + แสงนุ่มๆ */
+.bg-grid {
+  position: fixed;
+  inset: 0;
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+  background-size: 44px 44px;
+  mask-image: radial-gradient(circle at 50% 30%, black 35%, transparent 85%);
+  pointer-events: none;
+  z-index: -2;
+}
+
+.bg-glow {
+  position: fixed;
+  width: 460px;
+  height: 460px;
+  border-radius: 50%;
+  filter: blur(110px);
+  opacity: 0.22;
+  pointer-events: none;
+  z-index: -1;
+}
+
+.bg-glow-1 {
+  top: -120px;
+  left: -100px;
+  background: var(--accent);
+}
+
+.bg-glow-2 {
+  bottom: -140px;
+  right: -100px;
+  background: var(--accent-2);
+}
+
+/* Topbar */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 28px;
+  background: rgba(13, 17, 26, 0.78);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  color: var(--text);
+  font-family: 'Space Grotesk', sans-serif;
+  font-weight: 700;
+  font-size: 1.05rem;
+  letter-spacing: -0.02em;
+}
+
+.brand-icon {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, var(--accent), #5138d4);
+  color: #fff;
+}
+
+/* Hero Section */
+.hero {
+  min-height: calc(100vh - 64px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 48px 20px 64px;
+}
+
+.hero-content {
+  max-width: 820px;
+  width: 100%;
+}
+
+.hero-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+  font-size: 0.88rem;
+  margin-bottom: 24px;
+}
+
+.pulse-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent-2);
+  box-shadow: 0 0 10px var(--accent-2);
+}
+
+.hero-title {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: clamp(3.4rem, 10vw, 6.8rem);
+  font-weight: 800;
+  line-height: 1.02;
+  letter-spacing: -0.04em;
+  margin-bottom: 20px;
+  background: linear-gradient(180deg, #ffffff 30%, #b7c4e0 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  text-shadow: 0 12px 40px rgba(124, 92, 255, 0.18);
+}
+
+.hero-subtitle {
+  font-size: clamp(1rem, 2.2vw, 1.2rem);
+  color: var(--text-muted);
+  max-width: 580px;
+  margin: 0 auto 36px;
+}
+
+.hero-cta-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  margin-bottom: 44px;
+}
+
+/* ปุ่ม GO!! เด่นชัด */
+.btn-go {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 16px 38px;
+  border-radius: 14px;
+  border: none;
+  cursor: pointer;
+  text-decoration: none;
+  font-family: 'Space Grotesk', 'Noto Sans Thai', sans-serif;
+  font-size: 1.45rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: #0b1019;
+  background: linear-gradient(135deg, var(--accent-2), #5ef5c8);
+  box-shadow: 0 10px 30px rgba(43, 228, 172, 0.3);
+  transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease;
+}
+
+.btn-go:hover {
+  transform: translateY(-2px) scale(1.02);
+  box-shadow: 0 14px 36px rgba(43, 228, 172, 0.42);
+  filter: brightness(1.04);
+}
+
+.btn-go:active {
+  transform: translateY(0) scale(0.99);
+}
+
+.btn-go-sm {
+  font-size: 1.05rem;
+  padding: 12px 26px;
+}
+
+.btn-secondary {
+  padding: 15px 22px;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 0.98rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.18s ease, border-color 0.18s ease;
+}
+
+.btn-secondary:hover {
+  background: rgba(255, 255, 255, 0.09);
+  border-color: rgba(255, 255, 255, 0.2);
+}
+
+.btn-outline {
+  padding: 9px 16px;
+  border-radius: 10px;
+  border: 1px solid var(--border-strong);
+  background: rgba(124, 92, 255, 0.12);
+  color: #ddd6ff;
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.18s ease;
+}
+
+.btn-outline:hover {
+  background: rgba(124, 92, 255, 0.24);
+}
+
+.btn-ghost,
+.btn-ghost-sm {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+
+.btn-ghost:hover,
+.btn-ghost-sm:hover,
+.btn-ghost[aria-pressed="true"] {
+  color: var(--text);
+  border-color: var(--border-strong);
+  background: rgba(124, 92, 255, 0.14);
+}
+
+.badge {
+  background: var(--accent);
+  color: #fff;
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 1px 7px;
+  border-radius: 999px;
+}
+
+.hero-icons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+.mini-chip {
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--border);
+}
+
+/* Finder Section */
+.finder-section {
+  padding: 60px 20px 80px;
+  border-top: 1px solid var(--border);
+  background: rgba(11, 14, 22, 0.55);
+}
+
+.container {
+  max-width: 1120px;
+  margin: 0 auto;
+}
+
+.section-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.section-header h2 {
+  font-size: 1.75rem;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+
+.section-desc {
+  color: var(--text-muted);
+  font-size: 0.96rem;
+}
+
+.header-tools {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+/* Filter Panel */
+.filter-panel {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+  margin-bottom: 20px;
+}
+
+.search-box {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: #0e131d;
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+  margin-bottom: 16px;
+}
+
+.search-box input {
+  width: 100%;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--text);
+  font-family: inherit;
+  font-size: 0.96rem;
+}
+
+.filter-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+}
+
+.filter-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.filter-group label {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+.filter-group select {
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: #0e131d;
+  color: var(--text);
+  font-family: inherit;
+  font-size: 0.92rem;
+  cursor: pointer;
+}
+
+.results-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+  color: var(--text-muted);
+  font-size: 0.92rem;
+}
+
+/* Games Grid */
+.games-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 18px;
+}
+
+.game-card {
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  transition: transform 0.18s ease, border-color 0.18s ease, background 0.18s ease;
+}
+
+.game-card:hover {
+  transform: translateY(-4px);
+  background: var(--bg-card-hover);
+  border-color: rgba(255, 255, 255, 0.18);
+}
+
+.game-card.highlighted {
+  border-color: var(--accent-2);
+  box-shadow: 0 0 0 2px rgba(43, 228, 172, 0.25);
+}
+
+.game-banner {
+  height: 110px;
+  padding: 14px 16px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  position: relative;
+}
+
+.game-genre-pill {
+  font-size: 0.76rem;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(13, 17, 26, 0.65);
+  color: #fff;
+  backdrop-filter: blur(6px);
+}
+
+.fav-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(13, 17, 26, 0.65);
+  color: #cbd5e1;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  font-size: 1rem;
+  transition: transform 0.15s ease, color 0.15s ease, background 0.15s ease;
+}
+
+.fav-btn:hover {
+  transform: scale(1.08);
+}
+
+.fav-btn.active {
+  color: #ff5c8a;
+  background: rgba(255, 92, 138, 0.18);
+  border-color: rgba(255, 92, 138, 0.5);
+}
+
+.game-body {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+.game-title {
+  font-family: 'Space Grotesk', 'Noto Sans Thai', sans-serif;
+  font-size: 1.15rem;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+
+.game-desc {
+  font-size: 0.9rem;
+  color: var(--text-muted);
+  margin-bottom: 14px;
+  flex: 1;
+}
+
+.game-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.tag {
+  font-size: 0.76rem;
+  padding: 3px 9px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--border);
+  color: #cdd6e8;
+}
+
+/* Empty State */
+.empty-state {
+  text-align: center;
+  padding: 48px 20px;
+  background: var(--bg-card);
+  border: 1px dashed var(--border);
+  border-radius: var(--radius);
+  color: var(--text-muted);
+}
+
+.empty-state p {
+  margin-bottom: 16px;
+}
+
+/* Modal */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: rgba(6, 9, 14, 0.75);
+  backdrop-filter: blur(6px);
+  display: grid;
+  place-items: center;
+  padding: 20px;
+}
+
+.modal-card {
+  width: 100%;
+  max-width: 500px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 24px;
+}
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 18px;
+}
+
+.icon-close {
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  font-size: 1.6rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.quiz-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.quiz-question p {
+  font-weight: 600;
+  margin-bottom: 8px;
+  font-size: 0.96rem;
+}
+
+.quiz-options {
+  display: grid;
+  gap: 8px;
+}
+
+.quiz-options label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: #0e131d;
+  border: 1px solid var(--border);
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 6px;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.footer {
+  text-align: center;
+  padding: 26px 20px;
+  color: var(--text-muted);
+  font-size: 0.86rem;
+  border-top: 1px solid var(--border);
+}
+
+@media (max-width: 820px) {
+  .filter-row {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 540px) {
+  .topbar {
+    padding: 12px 16px;
+  }
+  .filter-row {
+    grid-template-columns: 1fr;
+  }
+  .hide-sm {
+    display: none;
+  }
+}
+  </style>
+</head>
+<body>
+  <!-- พื้นหลังธีมเกมเรียบง่าย -->
+  <div class="bg-grid" aria-hidden="true"></div>
+  <div class="bg-glow bg-glow-1" aria-hidden="true"></div>
+  <div class="bg-glow bg-glow-2" aria-hidden="true"></div>
+
+  <!-- แถบนำทางด้านบน -->
+  <header class="topbar">
+    <a href="#hero" class="brand">
+      <span class="brand-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="2" y="6" width="20" height="12" rx="4"></rect>
+          <path d="M6 12h4M8 10v4M15 11h.01M18 13h.01"></path>
+        </svg>
+      </span>
+      <span>find your game</span>
+    </a>
+    <nav class="topbar-actions">
+      <button id="favoritesToggleBtn" class="btn-ghost" type="button" aria-pressed="false">
+        <span>เกมที่บันทึกไว้</span>
+        <span id="favCount" class="badge">0</span>
+      </button>
+    </nav>
+  </header>
+
+  <main>
+    <!-- หน้าแรก (Hero Section) -->
+    <section id="hero" class="hero">
+      <div class="hero-content">
+        <div class="hero-pill">
+          <span class="pulse-dot"></span>
+          <span>Game Discovery • เรียบง่าย ใช้ง่าย</span>
+        </div>
+
+        <h1 class="hero-title">find your game</h1>
+
+        <p class="hero-subtitle">
+          ไม่รู้จะเล่นเกมอะไรดี? เลือกแนวเกม แพลตฟอร์ม และสไตล์ที่ชอบ<br class="hide-sm">
+          เพื่อค้นพบเกมที่ใช่สำหรับคุณได้ทันที
+        </p>
+
+        <div class="hero-cta-group">
+          <a href="#finder" id="goBtn" class="btn-go">
+            <span>GO!!</span>
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 12h14M13 5l7 7-7 7"></path>
+            </svg>
+          </a>
+          <button id="openQuizBtn" class="btn-secondary" type="button">
+            ช่วยเลือกให้หน่อย (3 ข้อ)
+          </button>
+        </div>
+
+        <!-- สัญลักษณ์เกมตกแต่งแบบมินิมอล -->
+        <div class="hero-icons" aria-hidden="true">
+          <span class="mini-chip">△ Adventure</span>
+          <span class="mini-chip">◯ Cozy</span>
+          <span class="mini-chip">✕ Action</span>
+          <span class="mini-chip">☐ Strategy</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ส่วนค้นหาเกม -->
+    <section id="finder" class="finder-section">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <h2>เลือกเกมที่เหมาะกับคุณ</h2>
+            <p class="section-desc">กรองตามแนวเกม แพลตฟอร์ม หรือกดสุ่มเกมแนะนำได้เลย</p>
+          </div>
+          <div class="header-tools">
+            <button id="surpriseBtn" class="btn-outline" type="button">สุ่มแนะนำ 1 เกม</button>
+            <button id="resetBtn" class="btn-ghost-sm" type="button">ล้างตัวกรอง</button>
+          </div>
+        </div>
+
+        <!-- แถบค้นหาและตัวกรอง -->
+        <div class="filter-panel">
+          <div class="search-box">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"></circle>
+              <path d="m21 21-4.3-4.3"></path>
+            </svg>
+            <input id="searchInput" type="search" placeholder="ค้นหาชื่อเกม หรือคีย์เวิร์ด เช่น cozy, co-op, rpg..." autocomplete="off">
+          </div>
+
+          <div class="filter-row">
+            <div class="filter-group">
+              <label for="genreSelect">แนวเกม</label>
+              <select id="genreSelect">
+                <option value="all">ทุกแนวเกม</option>
+                <option value="action-rpg">Action / RPG</option>
+                <option value="cozy-sim">Cozy / Simulation</option>
+                <option value="adventure">Adventure / Story</option>
+                <option value="strategy-puzzle">Strategy / Puzzle</option>
+                <option value="roguelike-indie">Indie / Roguelike</option>
+                <option value="multiplayer">Multiplayer / Competitive</option>
+              </select>
+            </div>
+
+            <div class="filter-group">
+              <label for="platformSelect">แพลตฟอร์ม</label>
+              <select id="platformSelect">
+                <option value="all">ทุกแพลตฟอร์ม</option>
+                <option value="PC">PC</option>
+                <option value="Console">Console (PS / Xbox / Switch)</option>
+                <option value="Mobile">Mobile</option>
+              </select>
+            </div>
+
+            <div class="filter-group">
+              <label for="modeSelect">โหมดการเล่น</label>
+              <select id="modeSelect">
+                <option value="all">ทั้งหมด</option>
+                <option value="solo">เล่นคนเดียว (Solo)</option>
+                <option value="coop">เล่นกับเพื่อน (Co-op / Online)</option>
+              </select>
+            </div>
+
+            <div class="filter-group">
+              <label for="moodSelect">บรรยากาศ</label>
+              <select id="moodSelect">
+                <option value="all">ทุกอารมณ์</option>
+                <option value="chill">ผ่อนคลาย สบายๆ</option>
+                <option value="story">เน้นเนื้อเรื่อง อินกับโลกเกม</option>
+                <option value="challenge">ท้าทาย มันส์ๆ</option>
+                <option value="brain">ใช้ความคิด วางแผน</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- สรุปผลลัพธ์ -->
+        <div class="results-meta">
+          <span id="resultsCount">กำลังแสดงเกมทั้งหมด</span>
+        </div>
+
+        <!-- กริดแสดงรายการเกม -->
+        <div id="gamesGrid" class="games-grid"></div>
+
+        <!-- กรณีไม่พบเกม -->
+        <div id="emptyState" class="empty-state hidden">
+          <p>ไม่พบเกมที่ตรงกับเงื่อนไขนี้ ลองเปลี่ยนตัวกรองหรือกดล้างตัวกรองดูนะ</p>
+          <button id="emptyResetBtn" class="btn-secondary" type="button">แสดงเกมทั้งหมด</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal แบบทดสอบสั้น 3 ข้อ -->
+  <div id="quizModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="quizTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="quizTitle">ช่วยหาเกมที่ใช่ใน 3 ข้อ</h3>
+        <button id="closeQuizBtn" class="icon-close" type="button" aria-label="ปิดหน้าต่าง">&times;</button>
+      </div>
+      <form id="quizForm" class="quiz-form">
+        <div class="quiz-question">
+          <p>1. วันนี้อยากเล่นเกมแนวความรู้สึกแบบไหน?</p>
+          <div class="quiz-options">
+            <label><input type="radio" name="mood" value="chill" checked> ผ่อนคลาย สบายๆ ไม่เครียด</label>
+            <label><input type="radio" name="mood" value="challenge"> ตื่นเต้น ท้าทาย แอ็กชันมันส์ๆ</label>
+            <label><input type="radio" name="mood" value="story"> อินกับเนื้อเรื่องและการผจญภัย</label>
+            <label><input type="radio" name="mood" value="brain"> วางแผน แก้ปริศนา ใช้สมอง</label>
+          </div>
+        </div>
+
+        <div class="quiz-question">
+          <p>2. อยากเล่นคนเดียวหรือเล่นกับเพื่อน?</p>
+          <div class="quiz-options">
+            <label><input type="radio" name="mode" value="all" checked> แบบไหนก็ได้</label>
+            <label><input type="radio" name="mode" value="solo"> เล่นคนเดียวเงียบๆ</label>
+            <label><input type="radio" name="mode" value="coop"> เล่นกับเพื่อน / Co-op</label>
+          </div>
+        </div>
+
+        <div class="quiz-question">
+          <p>3. สะดวกเล่นบนแพลตฟอร์มไหน?</p>
+          <div class="quiz-options">
+            <label><input type="radio" name="platform" value="all" checked> ได้หมดทุกเครื่อง</label>
+            <label><input type="radio" name="platform" value="PC"> PC</label>
+            <label><input type="radio" name="platform" value="Console"> Console</label>
+            <label><input type="radio" name="platform" value="Mobile"> Mobile</label>
+          </div>
+        </div>
+
+        <div class="modal-actions">
+          <button type="submit" class="btn-go btn-go-sm">ค้นหาเลย!</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <p>find your game — ออกแบบให้เรียบง่าย เพื่อช่วยให้คุณเจอเกมโปรดเกมถัดไป</p>
+  </footer>
+
+  <script>
+const GAMES = [
+  {
+    id: "stardew-valley",
+    title: "Stardew Valley",
+    genre: "cozy-sim",
+    genreLabel: "Cozy / Simulation",
+    platforms: ["PC", "Console", "Mobile"],
+    mode: ["solo", "coop"],
+    mood: "chill",
+    desc: "ทำฟาร์ม เลี้ยงสัตว์ ผูกมิตรกับชาวเมือง และใช้ชีวิตสโลว์ไลฟ์ในแบบของคุณ",
+    gradient: "linear-gradient(135deg, #2d8a68, #58b368)"
+  },
+  {
+    id: "hades",
+    title: "Hades",
+    genre: "roguelike-indie",
+    genreLabel: "Indie / Roguelike",
+    platforms: ["PC", "Console", "Mobile"],
+    mode: ["solo"],
+    mood: "challenge",
+    desc: "ต่อสู้ฝ่าแดนนรกในสไตล์แอ็กชันรวดเร็ว เล่นซ้ำได้ไม่เบื่อพร้อมเนื้อเรื่องเข้มข้น",
+    gradient: "linear-gradient(135deg, #b8293d, #e06b3c)"
+  },
+  {
+    id: "it-takes-two",
+    title: "It Takes Two",
+    genre: "adventure",
+    genreLabel: "Adventure / Co-op",
+    platforms: ["PC", "Console"],
+    mode: ["coop"],
+    mood: "story",
+    desc: "เกมผจญภัย Co-op สองคนสุดสร้างสรรค์ เต็มไปด้วยด่านปริศนาและเรื่องราวน่ารัก",
+    gradient: "linear-gradient(135deg, #3c6fe0, #8f5ce6)"
+  },
+  {
+    id: "elden-ring",
+    title: "Elden Ring",
+    genre: "action-rpg",
+    genreLabel: "Action / RPG",
+    platforms: ["PC", "Console"],
+    mode: ["solo", "coop"],
+    mood: "challenge",
+    desc: "ออกสำรวจโลกกว้างแฟนตาซีอันยิ่งใหญ่และท้าทายฝีมือกับบอสระดับตำนาน",
+    gradient: "linear-gradient(135deg, #8c6a2b, #3a3f4d)"
+  },
+  {
+    id: "dave-the-diver",
+    title: "Dave the Diver",
+    genre: "cozy-sim",
+    genreLabel: "Cozy / Adventure",
+    platforms: ["PC", "Console"],
+    mode: ["solo"],
+    mood: "chill",
+    desc: "กลางวันดำน้ำจับปลาใต้ทะเลลึก กลางคืนเปิดร้านซูชิสุดป่วน สนุกและผ่อนคลาย",
+    gradient: "linear-gradient(135deg, #16689c, #24b3a8)"
+  },
+  {
+    id: "hollow-knight",
+    title: "Hollow Knight",
+    genre: "roguelike-indie",
+    genreLabel: "Indie / Metroidvania",
+    platforms: ["PC", "Console"],
+    mode: ["solo"],
+    mood: "challenge",
+    desc: "ผจญภัยในอาณาจักรแมลงใต้ดินที่งดงาม ลึกลับ และท้าทายทุกย่างก้าว",
+    gradient: "linear-gradient(135deg, #27324a, #5c6f91)"
+  },
+  {
+    id: "baldurs-gate-3",
+    title: "Baldur's Gate 3",
+    genre: "action-rpg",
+    genreLabel: "RPG / Strategy",
+    platforms: ["PC", "Console"],
+    mode: ["solo", "coop"],
+    mood: "story",
+    desc: "RPG ที่ทุกการตัดสินใจเปลี่ยนเส้นทางเรื่องราว เล่นคนเดียวหรือปาร์ตี้กับเพื่อนก็สนุก",
+    gradient: "linear-gradient(135deg, #6b2434, #9c572b)"
+  },
+  {
+    id: "portal-2",
+    title: "Portal 2",
+    genre: "strategy-puzzle",
+    genreLabel: "Puzzle / Sci-Fi",
+    platforms: ["PC", "Console"],
+    mode: ["solo", "coop"],
+    mood: "brain",
+    desc: "ไขปริศนาด้วยปืนเปิดประตูมิติ พร้อมบทสนทนาชวนขำและโหมดเล่นคู่สุดฉลาด",
+    gradient: "linear-gradient(135deg, #1b6ca8, #e67e22)"
+  },
+  {
+    id: "minecraft",
+    title: "Minecraft",
+    genre: "cozy-sim",
+    genreLabel: "Sandbox / Survival",
+    platforms: ["PC", "Console", "Mobile"],
+    mode: ["solo", "coop"],
+    mood: "chill",
+    desc: "สร้างโลกไร้ขีดจำกัด ออกสำรวจ ผจญภัย หรือสร้างบ้านกับเพื่อนได้ทุกที่ทุกเวลา",
+    gradient: "linear-gradient(135deg, #3c8d40, #6d5239)"
+  },
+  {
+    id: "civilization-vi",
+    title: "Civilization VI",
+    genre: "strategy-puzzle",
+    genreLabel: "Strategy",
+    platforms: ["PC", "Console", "Mobile"],
+    mode: ["solo", "coop"],
+    mood: "brain",
+    desc: "สร้างอาณาจักรตั้งแต่ยุคหินจนถึงยุคอวกาศ วางแผนการทูตและการรบแบบผลัดตาเดิน",
+    gradient: "linear-gradient(135deg, #9a6d28, #2b5978)"
+  },
+  {
+    id: "valorant",
+    title: "VALORANT",
+    genre: "multiplayer",
+    genreLabel: "Multiplayer / FPS",
+    platforms: ["PC", "Console"],
+    mode: ["coop"],
+    mood: "challenge",
+    desc: "เกมยิงเชิงกลยุทธ์ 5v5 ใช้ความแม่นยำและสกิลเฉพาะตัวของเอเจนท์ร่วมกับทีม",
+    gradient: "linear-gradient(135deg, #d9384a, #212a3d)"
+  },
+  {
+    id: "the-witcher-3",
+    title: "The Witcher 3: Wild Hunt",
+    genre: "adventure",
+    genreLabel: "Adventure / RPG",
+    platforms: ["PC", "Console"],
+    mode: ["solo"],
+    mood: "story",
+    desc: "สวมบทบาทนักล่าอสูรออกตามหาความจริงในโลกแฟนตาซีที่เต็มไปด้วยเรื่องราวระดับมาสเตอร์พีซ",
+    gradient: "linear-gradient(135deg, #3b4659, #7d362d)"
+  },
+  {
+    id: "celeste",
+    title: "Celeste",
+    genre: "roguelike-indie",
+    genreLabel: "Indie / Platformer",
+    platforms: ["PC", "Console"],
+    mode: ["solo"],
+    mood: "challenge",
+    desc: "ปีนยอดเขา Celeste ผ่านด่านกระโดดสุดท้าทาย พร้อมดนตรีไพเราะและเนื้อหาให้กำลังใจ",
+    gradient: "linear-gradient(135deg, #4b3f72, #d45d79)"
+  },
+  {
+    id: "genshin-impact",
+    title: "Genshin Impact",
+    genre: "action-rpg",
+    genreLabel: "Action / Open World",
+    platforms: ["PC", "Console", "Mobile"],
+    mode: ["solo", "coop"],
+    mood: "story",
+    desc: "ผจญภัยในโลกแฟนตาซีภาพอนิเมะ สลับตัวละครผสานธาตุ เล่นฟรีได้ทั้งมือถือและพีซี",
+    gradient: "linear-gradient(135deg, #2d7da8, #7b61d1)"
+  },
+  {
+    id: "animal-crossing",
+    title: "Animal Crossing: New Horizons",
+    genre: "cozy-sim",
+    genreLabel: "Cozy / Life Sim",
+    platforms: ["Console"],
+    mode: ["solo", "coop"],
+    mood: "chill",
+    desc: "ตกแต่งเกาะส่วนตัว ตกปลา จับแมลง และเยี่ยมชมเกาะเพื่อนอย่างสบายใจ",
+    gradient: "linear-gradient(135deg, #42b883, #4aa3df)"
+  },
+  {
+    id: "overcooked-2",
+    title: "Overcooked! 2",
+    genre: "multiplayer",
+    genreLabel: "Party / Co-op",
+    platforms: ["PC", "Console"],
+    mode: ["coop"],
+    mood: "chill",
+    desc: "เกมทำอาหารสุดป่วนที่ต้องช่วยกันเสิร์ฟให้ทันเวลา เล่นกับเพื่อนแล้วฮาแน่นอน",
+    gradient: "linear-gradient(135deg, #e07b39, #c93b4b)"
+  }
+];
+
+const FAVORITES_KEY = "find_your_game_favorites";
+
+const state = {
+  search: "",
+  genre: "all",
+  platform: "all",
+  mode: "all",
+  mood: "all",
+  onlyFavorites: false,
+  highlightedId: null,
+  favorites: loadFavorites()
+};
+
+const elements = {
+  gamesGrid: document.getElementById("gamesGrid"),
+  emptyState: document.getElementById("emptyState"),
+  resultsCount: document.getElementById("resultsCount"),
+  searchInput: document.getElementById("searchInput"),
+  genreSelect: document.getElementById("genreSelect"),
+  platformSelect: document.getElementById("platformSelect"),
+  modeSelect: document.getElementById("modeSelect"),
+  moodSelect: document.getElementById("moodSelect"),
+  favCount: document.getElementById("favCount"),
+  favoritesToggleBtn: document.getElementById("favoritesToggleBtn"),
+  surpriseBtn: document.getElementById("surpriseBtn"),
+  resetBtn: document.getElementById("resetBtn"),
+  emptyResetBtn: document.getElementById("emptyResetBtn"),
+  quizModal: document.getElementById("quizModal"),
+  openQuizBtn: document.getElementById("openQuizBtn"),
+  closeQuizBtn: document.getElementById("closeQuizBtn"),
+  quizForm: document.getElementById("quizForm")
+};
+
+function loadFavorites() {
+  try {
+    const raw = localStorage.getItem(FAVORITES_KEY);
+    return raw ? JSON.parse(raw) : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveFavorites() {
+  try {
+    localStorage.setItem(FAVORITES_KEY, JSON.stringify(state.favorites));
+  } catch {
+    // ข้ามหากเบราว์เซอร์ไม่รองรับ localStorage
+  }
+}
+
+function getFilteredGames() {
+  const query = state.search.trim().toLowerCase();
+
+  return GAMES.filter((game) => {
+    if (state.onlyFavorites && !state.favorites.includes(game.id)) return false;
+    if (state.genre !== "all" && game.genre !== state.genre) return false;
+    if (state.platform !== "all" && !game.platforms.includes(state.platform)) return false;
+    if (state.mode !== "all" && !game.mode.includes(state.mode)) return false;
+    if (state.mood !== "all" && game.mood !== state.mood) return false;
+
+    if (query) {
+      const haystack = [
+        game.title,
+        game.genreLabel,
+        game.desc,
+        ...game.platforms,
+        ...game.mode
+      ].join(" ").toLowerCase();
+      if (!haystack.includes(query)) return false;
+    }
+
+    return true;
+  });
+}
+
+function formatModeLabel(modes) {
+  if (modes.includes("solo") && modes.includes("coop")) return "Solo / Co-op";
+  return modes.includes("coop") ? "Co-op / Online" : "Solo";
+}
+
+function renderGames() {
+  const filtered = getFilteredGames();
+  elements.favCount.textContent = String(state.favorites.length);
+
+  if (state.onlyFavorites) {
+    elements.resultsCount.textContent = `เกมที่บันทึกไว้: ${filtered.length} เกม`;
+  } else {
+    elements.resultsCount.textContent = `พบเกมที่ตรงเงื่อนไข ${filtered.length} จาก ${GAMES.length} เกม`;
+  }
+
+  if (filtered.length === 0) {
+    elements.gamesGrid.innerHTML = "";
+    elements.emptyState.classList.remove("hidden");
+    return;
+  }
+
+  elements.emptyState.classList.add("hidden");
+
+  elements.gamesGrid.innerHTML = filtered
+    .map((game) => {
+      const isFav = state.favorites.includes(game.id);
+      const isHighlighted = state.highlightedId === game.id;
+      const platformTags = game.platforms.map((p) => `<span class="tag">${p}</span>`).join("");
+
+      return `
+        <article class="game-card ${isHighlighted ? "highlighted" : ""}" data-id="${game.id}">
+          <div class="game-banner" style="background: ${game.gradient}">
+            <span class="game-genre-pill">${game.genreLabel}</span>
+            <button
+              class="fav-btn ${isFav ? "active" : ""}"
+              type="button"
+              data-fav-id="${game.id}"
+              aria-label="${isFav ? "นำออกจากเกมที่บันทึก" : "บันทึกเกมที่ชอบ"}"
+              title="${isFav ? "นำออก" : "บันทึกเกมที่ชอบ"}"
+            >
+              ${isFav ? "♥" : "♡"}
+            </button>
+          </div>
+          <div class="game-body">
+            <h3 class="game-title">${game.title}</h3>
+            <p class="game-desc">${game.desc}</p>
+            <div class="game-tags">
+              ${platformTags}
+              <span class="tag">${formatModeLabel(game.mode)}</span>
+            </div>
+          </div>
+        </article>
+      `;
+    })
+    .join("");
+}
+
+function resetFilters() {
+  state.search = "";
+  state.genre = "all";
+  state.platform = "all";
+  state.mode = "all";
+  state.mood = "all";
+  state.onlyFavorites = false;
+  state.highlightedId = null;
+
+  elements.searchInput.value = "";
+  elements.genreSelect.value = "all";
+  elements.platformSelect.value = "all";
+  elements.modeSelect.value = "all";
+  elements.moodSelect.value = "all";
+  elements.favoritesToggleBtn.setAttribute("aria-pressed", "false");
+
+  renderGames();
+}
+
+function toggleFavorite(gameId) {
+  if (state.favorites.includes(gameId)) {
+    state.favorites = state.favorites.filter((id) => id !== gameId);
+  } else {
+    state.favorites.push(gameId);
+  }
+  saveFavorites();
+  renderGames();
+}
+
+function pickRandomGame() {
+  const pool = getFilteredGames();
+  const list = pool.length > 0 ? pool : GAMES;
+  if (pool.length === 0) resetFilters();
+
+  const chosen = list[Math.floor(Math.random() * list.length)];
+  state.highlightedId = chosen.id;
+  renderGames();
+
+  const card = elements.gamesGrid.querySelector(`[data-id="${chosen.id}"]`);
+  if (card) {
+    card.scrollIntoView({ behavior: "smooth", block: "center" });
+  }
+}
+
+elements.searchInput.addEventListener("input", (e) => {
+  state.search = e.target.value;
+  state.highlightedId = null;
+  renderGames();
+});
+
+elements.genreSelect.addEventListener("change", (e) => {
+  state.genre = e.target.value;
+  state.highlightedId = null;
+  renderGames();
+});
+
+elements.platformSelect.addEventListener("change", (e) => {
+  state.platform = e.target.value;
+  state.highlightedId = null;
+  renderGames();
+});
+
+elements.modeSelect.addEventListener("change", (e) => {
+  state.mode = e.target.value;
+  state.highlightedId = null;
+  renderGames();
+});
+
+elements.moodSelect.addEventListener("change", (e) => {
+  state.mood = e.target.value;
+  state.highlightedId = null;
+  renderGames();
+});
+
+elements.favoritesToggleBtn.addEventListener("click", () => {
+  state.onlyFavorites = !state.onlyFavorites;
+  elements.favoritesToggleBtn.setAttribute("aria-pressed", String(state.onlyFavorites));
+  if (state.onlyFavorites) {
+    document.getElementById("finder").scrollIntoView({ behavior: "smooth" });
+  }
+  renderGames();
+});
+
+elements.gamesGrid.addEventListener("click", (e) => {
+  const btn = e.target.closest("[data-fav-id]");
+  if (!btn) return;
+  toggleFavorite(btn.dataset.favId);
+});
+
+elements.surpriseBtn.addEventListener("click", pickRandomGame);
+elements.resetBtn.addEventListener("click", resetFilters);
+elements.emptyResetBtn.addEventListener("click", resetFilters);
+
+elements.openQuizBtn.addEventListener("click", () => {
+  elements.quizModal.classList.remove("hidden");
+});
+
+elements.closeQuizBtn.addEventListener("click", () => {
+  elements.quizModal.classList.add("hidden");
+});
+
+elements.quizModal.addEventListener("click", (e) => {
+  if (e.target === elements.quizModal) {
+    elements.quizModal.classList.add("hidden");
+  }
+});
+
+elements.quizForm.addEventListener("submit", (e) => {
+  e.preventDefault();
+  const formData = new FormData(elements.quizForm);
+
+  state.onlyFavorites = false;
+  state.search = "";
+  state.genre = "all";
+  state.mood = formData.get("mood") || "all";
+  state.mode = formData.get("mode") || "all";
+  state.platform = formData.get("platform") || "all";
+  state.highlightedId = null;
+
+  elements.searchInput.value = "";
+  elements.genreSelect.value = "all";
+  elements.moodSelect.value = state.mood;
+  elements.modeSelect.value = state.mode;
+  elements.platformSelect.value = state.platform;
+  elements.favoritesToggleBtn.setAttribute("aria-pressed", "false");
+
+  elements.quizModal.classList.add("hidden");
+  renderGames();
+  document.getElementById("finder").scrollIntoView({ behavior: "smooth" });
+});
+
+renderGames();
+  </script>
+</body>
+</html>
