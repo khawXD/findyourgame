@@ -1,0 +1,2689 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>find your game — ค้นหาเกมที่ใช่สำหรับคุณ</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&family=Space+Grotesk:wght@600;700;800&display=swap" rel="stylesheet">
+  <style>
+:root {
+  --bg: #070a14;
+  --bg-card: rgba(16, 22, 38, 0.72);
+  --bg-card-hover: rgba(24, 33, 56, 0.86);
+  --border: rgba(255, 255, 255, 0.1);
+  --border-strong: rgba(124, 92, 255, 0.55);
+  --text: #f3f6fc;
+  --text-muted: #a6b2cb;
+  --accent: #7c5cff;
+  --accent-2: #2be4ac;
+  --accent-3: #ff4d8d;
+  --accent-glow: rgba(124, 92, 255, 0.4);
+  --grid-color: rgba(124, 92, 255, 0.12);
+  --star-color: #fbbf24;
+  --radius: 16px;
+}
+
+body[data-theme="synthwave"] {
+  --bg: #10071c;
+  --bg-card: rgba(28, 14, 46, 0.72);
+  --bg-card-hover: rgba(40, 20, 64, 0.88);
+  --border-strong: rgba(255, 77, 141, 0.55);
+  --accent: #ff4d8d;
+  --accent-2: #ffb84d;
+  --accent-3: #8b5cf6;
+  --accent-glow: rgba(255, 77, 141, 0.4);
+  --grid-color: rgba(255, 77, 141, 0.14);
+}
+
+body[data-theme="aurora"] {
+  --bg: #051014;
+  --bg-card: rgba(11, 28, 36, 0.72);
+  --bg-card-hover: rgba(16, 40, 52, 0.88);
+  --border-strong: rgba(43, 228, 172, 0.55);
+  --accent: #06b6d4;
+  --accent-2: #34d399;
+  --accent-3: #6366f1;
+  --accent-glow: rgba(6, 182, 212, 0.4);
+  --grid-color: rgba(52, 211, 153, 0.12);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: 'Noto Sans Thai', system-ui, -apple-system, sans-serif;
+  background:
+    radial-gradient(circle at 20% 15%, rgba(124, 92, 255, 0.18), transparent 45%),
+    radial-gradient(circle at 80% 25%, rgba(43, 228, 172, 0.12), transparent 45%),
+    radial-gradient(circle at 50% 85%, rgba(255, 77, 141, 0.12), transparent 50%),
+    var(--bg);
+  background-attachment: fixed;
+  color: var(--text);
+  line-height: 1.6;
+  min-height: 100vh;
+  overflow-x: hidden;
+  position: relative;
+  transition: background-color 0.4s ease;
+}
+
+/* พื้นหลังธีม Cyber Arcade / Aurora แบบมีมิติและเคลื่อนไหว */
+.bg-scene {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: -3;
+}
+
+.bg-spotlight {
+  position: fixed;
+  inset: 0;
+  background: radial-gradient(
+    520px circle at var(--mx, 50%) var(--my, 35%),
+    rgba(124, 92, 255, 0.14),
+    rgba(43, 228, 172, 0.05) 45%,
+    transparent 70%
+  );
+  pointer-events: none;
+  z-index: -1;
+  transition: opacity 0.3s ease;
+}
+
+.bg-grid {
+  position: fixed;
+  inset: 0;
+  background-image:
+    linear-gradient(to right, var(--grid-color) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-color) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: radial-gradient(ellipse at 50% 35%, black 30%, transparent 82%);
+  pointer-events: none;
+  z-index: -2;
+  animation: gridPulse 10s ease-in-out infinite;
+}
+
+.bg-perspective-floor {
+  position: fixed;
+  left: -20%;
+  right: -20%;
+  bottom: -140px;
+  height: 360px;
+  background-image:
+    linear-gradient(to right, var(--grid-color) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-color) 1px, transparent 1px);
+  background-size: 56px 36px;
+  transform: perspective(420px) rotateX(68deg);
+  mask-image: linear-gradient(to top, rgba(0, 0, 0, 0.75) 10%, transparent 85%);
+  opacity: 0.65;
+  pointer-events: none;
+  z-index: -2;
+}
+
+.bg-glow {
+  position: fixed;
+  border-radius: 50%;
+  filter: blur(115px);
+  opacity: 0.34;
+  pointer-events: none;
+  z-index: -2;
+  will-change: transform;
+}
+
+.bg-glow-1 {
+  width: 520px;
+  height: 520px;
+  top: -150px;
+  left: -120px;
+  background: var(--accent);
+  animation: floatAurora1 18s ease-in-out infinite alternate;
+}
+
+.bg-glow-2 {
+  width: 480px;
+  height: 480px;
+  bottom: -140px;
+  right: -110px;
+  background: var(--accent-2);
+  animation: floatAurora2 22s ease-in-out infinite alternate;
+}
+
+.bg-glow-3 {
+  width: 380px;
+  height: 380px;
+  top: 40%;
+  left: 55%;
+  background: var(--accent-3);
+  opacity: 0.2;
+  animation: floatAurora3 25s ease-in-out infinite alternate;
+}
+
+.floating-shapes {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+  overflow: hidden;
+}
+
+.float-shape {
+  position: absolute;
+  font-family: 'Space Grotesk', sans-serif;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.08);
+  text-shadow: 0 0 18px var(--accent-glow);
+  user-select: none;
+  animation: driftShape var(--dur, 18s) linear infinite;
+  animation-delay: var(--delay, 0s);
+}
+
+@keyframes gridPulse {
+  0%, 100% { opacity: 0.7; }
+  50% { opacity: 1; }
+}
+
+@keyframes floatAurora1 {
+  0% { transform: translate(0, 0) scale(1); }
+  100% { transform: translate(90px, 60px) scale(1.14); }
+}
+
+@keyframes floatAurora2 {
+  0% { transform: translate(0, 0) scale(1); }
+  100% { transform: translate(-80px, -70px) scale(1.12); }
+}
+
+@keyframes floatAurora3 {
+  0% { transform: translate(-50%, -50%) scale(0.95); }
+  100% { transform: translate(-35%, -65%) scale(1.15); }
+}
+
+@keyframes driftShape {
+  0% {
+    transform: translateY(105vh) rotate(0deg) scale(0.9);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.65;
+  }
+  88% {
+    opacity: 0.65;
+  }
+  100% {
+    transform: translateY(-15vh) rotate(360deg) scale(1.1);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bg-grid,
+  .bg-glow,
+  .float-shape,
+  .snow-flake,
+  .falling-logo-wrap,
+  .falling-logo-btn {
+    animation: none !important;
+  }
+}
+
+/* หิมะละอองแสง + โลโก้เกมตกเหมือนหิมะ (คลิกเพื่อวาร์ปไปยังเกม) */
+.snow-ambient {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+  overflow: hidden;
+}
+
+.snow-flake {
+  position: absolute;
+  top: -12px;
+  left: var(--sx, 50%);
+  width: var(--ssize, 4px);
+  height: var(--ssize, 4px);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.55);
+  box-shadow: 0 0 8px rgba(43, 228, 172, 0.5);
+  animation: snowDotFall var(--sdur, 12s) linear infinite;
+  animation-delay: var(--sdelay, 0s);
+}
+
+@keyframes snowDotFall {
+  0% {
+    transform: translate3d(0, -10px, 0);
+    opacity: 0;
+  }
+  10% {
+    opacity: 0.75;
+  }
+  90% {
+    opacity: 0.65;
+  }
+  100% {
+    transform: translate3d(var(--sdrift, 28px), calc(100vh + 24px), 0);
+    opacity: 0;
+  }
+}
+
+.falling-logos-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+  overflow: hidden;
+  transition: opacity 0.25s ease;
+}
+
+.falling-logos-layer.is-hidden {
+  opacity: 0;
+  visibility: hidden;
+}
+
+.falling-logo-wrap {
+  position: absolute;
+  top: -92px;
+  left: var(--x, 12%);
+  pointer-events: none;
+  animation: logoSnowFall var(--fall-dur, 18s) linear infinite;
+  animation-delay: var(--fall-delay, 0s);
+  will-change: transform;
+}
+
+.falling-logo-wrap:hover,
+.falling-logo-wrap:focus-within {
+  animation-play-state: paused;
+  z-index: 2;
+}
+
+.falling-logo-wrap:hover .falling-logo-btn,
+.falling-logo-wrap:focus-within .falling-logo-btn {
+  animation-play-state: paused;
+}
+
+.falling-logo-btn {
+  position: relative;
+  pointer-events: auto;
+  width: var(--size, 46px);
+  height: var(--size, 46px);
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  opacity: 0.5;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.3), 0 0 14px var(--accent-glow);
+  animation: logoSway var(--sway-dur, 4.5s) ease-in-out infinite alternate;
+  transition: transform 0.2s ease, opacity 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.falling-logo-btn svg {
+  width: 56%;
+  height: 56%;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.35));
+}
+
+.falling-logo-btn:hover,
+.falling-logo-btn:focus-visible {
+  opacity: 1;
+  transform: scale(1.24);
+  border-color: var(--accent-2);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.48), 0 0 28px rgba(43, 228, 172, 0.55);
+  outline: none;
+}
+
+.falling-logo-label {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%) translateY(-4px);
+  white-space: nowrap;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(7, 10, 20, 0.92);
+  border: 1px solid var(--accent-2);
+  color: #ffffff;
+  font-family: 'Noto Sans Thai', 'Space Grotesk', sans-serif;
+  font-size: 0.74rem;
+  font-weight: 600;
+  opacity: 0;
+  pointer-events: none;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45);
+  transition: opacity 0.16s ease, transform 0.16s ease;
+}
+
+.falling-logo-btn:hover .falling-logo-label,
+.falling-logo-btn:focus-visible .falling-logo-label {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+@keyframes logoSnowFall {
+  0% {
+    transform: translateY(0);
+    opacity: 0;
+  }
+  7% {
+    opacity: 1;
+  }
+  92% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(calc(100vh + 160px));
+    opacity: 0;
+  }
+}
+
+@keyframes logoSway {
+  0% {
+    transform: translateX(-14px) rotate(-7deg);
+  }
+  100% {
+    transform: translateX(14px) rotate(7deg);
+  }
+}
+
+/* เอฟเฟกต์วาร์ปไปยังการ์ดเกม */
+.warp-flash {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 45;
+  opacity: 0;
+  background: radial-gradient(circle at center, rgba(43, 228, 172, 0.28), rgba(124, 92, 255, 0.22) 45%, transparent 75%);
+}
+
+.warp-flash.active {
+  animation: warpFlashAnim 0.65s ease-out forwards;
+}
+
+@keyframes warpFlashAnim {
+  0% {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+  30% {
+    opacity: 1;
+    transform: scale(1.03);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.1);
+  }
+}
+
+.warp-toast {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%) translateY(24px);
+  z-index: 46;
+  padding: 10px 18px;
+  border-radius: 999px;
+  background: rgba(11, 16, 30, 0.92);
+  backdrop-filter: blur(12px);
+  border: 1px solid var(--accent-2);
+  color: #ffffff;
+  font-size: 0.9rem;
+  font-weight: 600;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45), 0 0 22px rgba(43, 228, 172, 0.35);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.22s ease, transform 0.22s ease;
+}
+
+.warp-toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* Topbar */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 28px;
+  background: rgba(7, 10, 20, 0.72);
+  backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--border);
+}
+
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.theme-switcher {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--border);
+}
+
+.theme-btn {
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 5px 10px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+
+.theme-btn:hover {
+  color: var(--text);
+}
+
+.theme-btn.active {
+  background: linear-gradient(135deg, var(--accent), var(--accent-3));
+  color: #fff;
+  box-shadow: 0 2px 10px var(--accent-glow);
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  color: var(--text);
+  font-family: 'Space Grotesk', sans-serif;
+  font-weight: 700;
+  font-size: 1.05rem;
+  letter-spacing: -0.02em;
+}
+
+.brand-icon {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, var(--accent), #5138d4);
+  color: #fff;
+}
+
+/* Hero Section */
+main {
+  pointer-events: none;
+}
+
+.hero {
+  min-height: calc(100vh - 64px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 48px 20px 64px;
+  pointer-events: none;
+}
+
+.hero-content {
+  max-width: 820px;
+  width: 100%;
+  pointer-events: auto;
+}
+
+.hero-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+  font-size: 0.88rem;
+  margin-bottom: 24px;
+}
+
+.pulse-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent-2);
+  box-shadow: 0 0 10px var(--accent-2);
+}
+
+.hero-title {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: clamp(3.4rem, 10vw, 6.8rem);
+  font-weight: 800;
+  line-height: 1.02;
+  letter-spacing: -0.04em;
+  margin-bottom: 20px;
+  background: linear-gradient(180deg, #ffffff 30%, #b7c4e0 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  text-shadow: 0 12px 40px rgba(124, 92, 255, 0.18);
+}
+
+.hero-subtitle {
+  font-size: clamp(1rem, 2.2vw, 1.2rem);
+  color: var(--text-muted);
+  max-width: 580px;
+  margin: 0 auto 36px;
+}
+
+.hero-cta-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  margin-bottom: 44px;
+}
+
+/* ปุ่ม GO!! เด่นชัด */
+.btn-go {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 16px 38px;
+  border-radius: 14px;
+  border: none;
+  cursor: pointer;
+  text-decoration: none;
+  font-family: 'Space Grotesk', 'Noto Sans Thai', sans-serif;
+  font-size: 1.45rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: #0b1019;
+  background: linear-gradient(135deg, var(--accent-2), #5ef5c8);
+  box-shadow: 0 10px 30px rgba(43, 228, 172, 0.3);
+  transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease;
+}
+
+.btn-go:hover {
+  transform: translateY(-2px) scale(1.02);
+  box-shadow: 0 14px 36px rgba(43, 228, 172, 0.42);
+  filter: brightness(1.04);
+}
+
+.btn-go:active {
+  transform: translateY(0) scale(0.99);
+}
+
+.btn-go-sm {
+  font-size: 1.05rem;
+  padding: 12px 26px;
+}
+
+.btn-secondary {
+  padding: 15px 22px;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 0.98rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.18s ease, border-color 0.18s ease;
+}
+
+.btn-secondary:hover {
+  background: rgba(255, 255, 255, 0.09);
+  border-color: rgba(255, 255, 255, 0.2);
+}
+
+.btn-outline {
+  padding: 9px 16px;
+  border-radius: 10px;
+  border: 1px solid var(--border-strong);
+  background: rgba(124, 92, 255, 0.12);
+  color: #ddd6ff;
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.18s ease;
+}
+
+.btn-outline:hover {
+  background: rgba(124, 92, 255, 0.24);
+}
+
+.btn-ghost,
+.btn-ghost-sm {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+
+.btn-ghost:hover,
+.btn-ghost-sm:hover,
+.btn-ghost[aria-pressed="true"] {
+  color: var(--text);
+  border-color: var(--border-strong);
+  background: rgba(124, 92, 255, 0.14);
+}
+
+.badge {
+  background: var(--accent);
+  color: #fff;
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 1px 7px;
+  border-radius: 999px;
+}
+
+.hero-icons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+.mini-chip {
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--border);
+}
+
+/* Finder Section */
+.finder-section {
+  padding: 60px 20px 80px;
+  border-top: 1px solid var(--border);
+  background: rgba(7, 10, 20, 0.22);
+  pointer-events: none;
+}
+
+.container {
+  max-width: 1120px;
+  margin: 0 auto;
+  pointer-events: none;
+}
+
+.container > * {
+  pointer-events: auto;
+}
+
+.section-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.section-header h2 {
+  font-size: 1.75rem;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+
+.section-desc {
+  color: var(--text-muted);
+  font-size: 0.96rem;
+}
+
+.header-tools {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+/* Filter Panel */
+.filter-panel {
+  background: var(--bg-card);
+  backdrop-filter: blur(14px);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+  margin-bottom: 20px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
+}
+
+.search-box {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: #0e131d;
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+  margin-bottom: 16px;
+}
+
+.search-box input {
+  width: 100%;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--text);
+  font-family: inherit;
+  font-size: 0.96rem;
+}
+
+.filter-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+}
+
+.filter-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.filter-group label {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+.filter-group select {
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: #0e131d;
+  color: var(--text);
+  font-family: inherit;
+  font-size: 0.92rem;
+  cursor: pointer;
+}
+
+.results-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+  color: var(--text-muted);
+  font-size: 0.92rem;
+}
+
+/* Games Grid */
+.games-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 18px;
+}
+
+.game-card {
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-card);
+  backdrop-filter: blur(14px);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+}
+
+.game-card:hover {
+  transform: translateY(-4px);
+  background: var(--bg-card-hover);
+  border-color: var(--border-strong);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35), 0 0 20px rgba(124, 92, 255, 0.14);
+}
+
+.game-card.highlighted {
+  border-color: var(--accent-2);
+  box-shadow: 0 0 0 2px rgba(43, 228, 172, 0.25);
+}
+
+.game-card.warp-target {
+  animation: cardWarpPulse 1.8s ease-out;
+}
+
+@keyframes cardWarpPulse {
+  0% {
+    transform: scale(0.96);
+    box-shadow: 0 0 0 0 rgba(43, 228, 172, 0.8), 0 0 36px rgba(124, 92, 255, 0.7);
+  }
+  35% {
+    transform: scale(1.04);
+    box-shadow: 0 0 0 8px rgba(43, 228, 172, 0.35), 0 0 42px rgba(43, 228, 172, 0.55);
+  }
+  100% {
+    transform: scale(1);
+    box-shadow: 0 0 0 2px rgba(43, 228, 172, 0.25);
+  }
+}
+
+.game-banner {
+  height: 110px;
+  padding: 14px 16px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  position: relative;
+  overflow: hidden;
+}
+
+.game-banner-emblem {
+  position: absolute;
+  right: 14px;
+  bottom: 10px;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: rgba(13, 17, 26, 0.38);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  backdrop-filter: blur(6px);
+  display: grid;
+  place-items: center;
+  color: rgba(255, 255, 255, 0.92);
+  pointer-events: none;
+}
+
+.game-banner-emblem svg {
+  width: 24px;
+  height: 24px;
+}
+
+.game-genre-pill {
+  font-size: 0.76rem;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(13, 17, 26, 0.65);
+  color: #fff;
+  backdrop-filter: blur(6px);
+}
+
+.fav-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(13, 17, 26, 0.65);
+  color: #cbd5e1;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  font-size: 1rem;
+  transition: transform 0.15s ease, color 0.15s ease, background 0.15s ease;
+}
+
+.fav-btn:hover {
+  transform: scale(1.08);
+}
+
+.fav-btn.active {
+  color: #ff5c8a;
+  background: rgba(255, 92, 138, 0.18);
+  border-color: rgba(255, 92, 138, 0.5);
+}
+
+.game-body {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+.game-title {
+  font-family: 'Space Grotesk', 'Noto Sans Thai', sans-serif;
+  font-size: 1.15rem;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+
+.game-desc {
+  font-size: 0.9rem;
+  color: var(--text-muted);
+  margin-bottom: 14px;
+  flex: 1;
+}
+
+.game-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.tag {
+  font-size: 0.76rem;
+  padding: 3px 9px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--border);
+  color: #cdd6e8;
+}
+
+/* Empty State */
+.empty-state {
+  text-align: center;
+  padding: 48px 20px;
+  background: var(--bg-card);
+  border: 1px dashed var(--border);
+  border-radius: var(--radius);
+  color: var(--text-muted);
+}
+
+.empty-state p {
+  margin-bottom: 16px;
+}
+
+/* Modal */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: rgba(6, 9, 14, 0.75);
+  backdrop-filter: blur(6px);
+  display: grid;
+  place-items: center;
+  padding: 20px;
+}
+
+.modal-card {
+  width: 100%;
+  max-width: 500px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 24px;
+}
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 18px;
+}
+
+.icon-close {
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  font-size: 1.6rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.quiz-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.quiz-question p {
+  font-weight: 600;
+  margin-bottom: 8px;
+  font-size: 0.96rem;
+}
+
+.quiz-options {
+  display: grid;
+  gap: 8px;
+}
+
+.quiz-options label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: #0e131d;
+  border: 1px solid var(--border);
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 6px;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.footer {
+  text-align: center;
+  padding: 26px 20px;
+  color: var(--text-muted);
+  font-size: 0.86rem;
+  border-top: 1px solid var(--border);
+  background: rgba(7, 10, 20, 0.55);
+  pointer-events: auto;
+}
+
+/* Feedback Section */
+.feedback-section {
+  padding: 72px 20px 88px;
+  border-top: 1px solid var(--border);
+  background: linear-gradient(180deg, rgba(10, 14, 28, 0.24), rgba(7, 10, 20, 0.45));
+  pointer-events: none;
+}
+
+.section-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  color: var(--accent-2);
+  background: rgba(43, 228, 172, 0.1);
+  border: 1px solid rgba(43, 228, 172, 0.28);
+  margin-bottom: 10px;
+}
+
+.feedback-layout {
+  display: grid;
+  grid-template-columns: 1.08fr 0.92fr;
+  gap: 22px;
+  align-items: start;
+}
+
+.feedback-card {
+  background: var(--bg-card);
+  backdrop-filter: blur(16px);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 24px;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.28);
+}
+
+.feedback-card h3 {
+  font-size: 1.2rem;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+
+.feedback-card-sub {
+  color: var(--text-muted);
+  font-size: 0.88rem;
+  margin-bottom: 20px;
+}
+
+.fb-field {
+  margin-bottom: 18px;
+}
+
+.fb-label {
+  display: block;
+  font-size: 0.88rem;
+  font-weight: 600;
+  margin-bottom: 8px;
+  color: var(--text);
+}
+
+.star-rating {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.star-btn {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: rgba(10, 14, 24, 0.75);
+  color: #64748b;
+  font-size: 1.35rem;
+  line-height: 1;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  transition: transform 0.15s ease, color 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+}
+
+.star-btn:hover {
+  transform: translateY(-2px);
+  border-color: rgba(251, 191, 36, 0.55);
+}
+
+.star-btn.active {
+  color: var(--star-color);
+  background: rgba(251, 191, 36, 0.14);
+  border-color: rgba(251, 191, 36, 0.55);
+  box-shadow: 0 0 14px rgba(251, 191, 36, 0.2);
+}
+
+.rating-text {
+  font-size: 0.86rem;
+  color: var(--star-color);
+  font-weight: 600;
+  margin-left: 6px;
+}
+
+.improve-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.improve-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: rgba(10, 14, 24, 0.65);
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: 0.84rem;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+
+.improve-chip:hover {
+  border-color: rgba(255, 255, 255, 0.24);
+  color: var(--text);
+}
+
+.improve-chip.selected {
+  color: #fff;
+  background: rgba(124, 92, 255, 0.24);
+  border-color: var(--accent);
+  box-shadow: 0 0 12px rgba(124, 92, 255, 0.22);
+}
+
+.fb-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.fb-input,
+.fb-select,
+.fb-textarea {
+  width: 100%;
+  padding: 10px 13px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: rgba(10, 14, 24, 0.8);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 0.92rem;
+  outline: none;
+  transition: border-color 0.18s ease;
+}
+
+.fb-input:focus,
+.fb-select:focus,
+.fb-textarea:focus {
+  border-color: var(--accent);
+}
+
+.fb-textarea {
+  min-height: 96px;
+  resize: vertical;
+}
+
+.fb-submit-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.fb-toast {
+  font-size: 0.86rem;
+  color: var(--accent-2);
+  font-weight: 600;
+}
+
+.fb-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.fb-stat-box {
+  padding: 14px;
+  border-radius: 14px;
+  background: rgba(10, 14, 24, 0.65);
+  border: 1px solid var(--border);
+}
+
+.fb-stat-value {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 1.55rem;
+  font-weight: 800;
+  color: var(--text);
+  line-height: 1.2;
+}
+
+.fb-stat-label {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+.roadmap-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.roadmap-bar-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.roadmap-bar-head {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+.roadmap-bar-track {
+  height: 7px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  overflow: hidden;
+}
+
+.roadmap-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--accent), var(--accent-2));
+  transition: width 0.35s ease;
+}
+
+.fb-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-height: 310px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.fb-item {
+  padding: 13px 14px;
+  border-radius: 14px;
+  background: rgba(10, 14, 24, 0.68);
+  border: 1px solid var(--border);
+}
+
+.fb-item-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.fb-item-author {
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.fb-item-role {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  margin-left: 6px;
+}
+
+.fb-item-stars {
+  color: var(--star-color);
+  font-size: 0.86rem;
+  letter-spacing: 1px;
+}
+
+.fb-item-comment {
+  font-size: 0.88rem;
+  color: #dce4f5;
+  margin-bottom: 8px;
+  word-break: break-word;
+}
+
+.fb-item-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-bottom: 6px;
+}
+
+.fb-item-tag {
+  font-size: 0.72rem;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(124, 92, 255, 0.16);
+  border: 1px solid rgba(124, 92, 255, 0.3);
+  color: #d8ceff;
+}
+
+.fb-item-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.74rem;
+  color: var(--text-muted);
+}
+
+.fb-delete-btn {
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: 0.74rem;
+  cursor: pointer;
+}
+
+.fb-delete-btn:hover {
+  color: #ff6b8b;
+}
+
+.fb-summary-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+
+.fb-empty {
+  text-align: center;
+  padding: 24px 14px;
+  border-radius: 12px;
+  border: 1px dashed var(--border);
+  color: var(--text-muted);
+  font-size: 0.88rem;
+}
+
+@media (max-width: 900px) {
+  .feedback-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 820px) {
+  .filter-row {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 540px) {
+  .topbar {
+    padding: 12px 16px;
+  }
+  .filter-row,
+  .fb-row {
+    grid-template-columns: 1fr;
+  }
+  .hide-sm {
+    display: none;
+  }
+}
+  </style>
+</head>
+<body>
+  <!-- พื้นหลังธีม Cyber Arcade / Aurora แบบมีมิติ -->
+  <div class="bg-scene" aria-hidden="true">
+    <div class="bg-glow bg-glow-1"></div>
+    <div class="bg-glow bg-glow-2"></div>
+    <div class="bg-glow bg-glow-3"></div>
+  </div>
+  <div class="bg-grid" aria-hidden="true"></div>
+  <div class="bg-perspective-floor" aria-hidden="true"></div>
+  <div class="bg-spotlight" id="bgSpotlight" aria-hidden="true"></div>
+  <div class="floating-shapes" aria-hidden="true">
+    <span class="float-shape" style="left: 7%; font-size: 1.5rem; --dur: 17s; --delay: -2s;">△</span>
+    <span class="float-shape" style="left: 18%; font-size: 1.1rem; --dur: 21s; --delay: -9s;">◯</span>
+    <span class="float-shape" style="left: 31%; font-size: 1.35rem; --dur: 19s; --delay: -5s;">✕</span>
+    <span class="float-shape" style="left: 46%; font-size: 1rem; --dur: 24s; --delay: -13s;">✦</span>
+    <span class="float-shape" style="left: 62%; font-size: 1.4rem; --dur: 18s; --delay: -7s;">☐</span>
+    <span class="float-shape" style="left: 76%; font-size: 1.2rem; --dur: 22s; --delay: -15s;">◆</span>
+    <span class="float-shape" style="left: 89%; font-size: 1.5rem; --dur: 20s; --delay: -4s;">△</span>
+  </div>
+  <div id="snowAmbient" class="snow-ambient" aria-hidden="true"></div>
+  <div id="fallingLogosLayer" class="falling-logos-layer" aria-label="โลโก้เกมตกเหมือนหิมะ คลิกเพื่อวาร์ปไปยังเกม"></div>
+  <div id="warpFlash" class="warp-flash" aria-hidden="true"></div>
+  <div id="warpToast" class="warp-toast" role="status" aria-live="polite"></div>
+
+  <!-- แถบนำทางด้านบน -->
+  <header class="topbar">
+    <a href="#hero" class="brand">
+      <span class="brand-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="2" y="6" width="20" height="12" rx="4"></rect>
+          <path d="M6 12h4M8 10v4M15 11h.01M18 13h.01"></path>
+        </svg>
+      </span>
+      <span>find your game</span>
+    </a>
+    <nav class="topbar-actions">
+      <div class="theme-switcher" role="group" aria-label="เลือกธีมพื้นหลัง">
+        <button class="theme-btn active" type="button" data-theme-choice="cyber">Cyber Neon</button>
+        <button class="theme-btn" type="button" data-theme-choice="synthwave">Synthwave</button>
+        <button class="theme-btn" type="button" data-theme-choice="aurora">Aurora</button>
+      </div>
+      <button id="snowToggleBtn" class="btn-ghost-sm" type="button" aria-pressed="true" title="เปิด/ปิดหิมะโลโก้เกม">❄️ โลโก้ตก</button>
+      <a href="#feedback" class="btn-ghost-sm" style="text-decoration: none;">Feedback</a>
+      <button id="favoritesToggleBtn" class="btn-ghost" type="button" aria-pressed="false">
+        <span>เกมที่บันทึกไว้</span>
+        <span id="favCount" class="badge">0</span>
+      </button>
+    </nav>
+  </header>
+
+  <main>
+    <!-- หน้าแรก (Hero Section) -->
+    <section id="hero" class="hero">
+      <div class="hero-content">
+        <div class="hero-pill">
+          <span class="pulse-dot"></span>
+          <span>Game Discovery • เรียบง่าย ใช้ง่าย</span>
+        </div>
+
+        <h1 class="hero-title">find your game</h1>
+
+        <p class="hero-subtitle">
+          ไม่รู้จะเล่นเกมอะไรดี? เลือกแนวเกม แพลตฟอร์ม และสไตล์ที่ชอบ<br class="hide-sm">
+          เพื่อค้นพบเกมที่ใช่สำหรับคุณได้ทันที
+        </p>
+
+        <div class="hero-cta-group">
+          <a href="#finder" id="goBtn" class="btn-go">
+            <span>GO!!</span>
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 12h14M13 5l7 7-7 7"></path>
+            </svg>
+          </a>
+          <button id="openQuizBtn" class="btn-secondary" type="button">
+            ช่วยเลือกให้หน่อย (3 ข้อ)
+          </button>
+        </div>
+
+        <!-- สัญลักษณ์เกมตกแต่งแบบมินิมอล -->
+        <div class="hero-icons" aria-hidden="true">
+          <span class="mini-chip">△ Adventure</span>
+          <span class="mini-chip">◯ Cozy</span>
+          <span class="mini-chip">✕ Action</span>
+          <span class="mini-chip">☐ Strategy</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ส่วนค้นหาเกม -->
+    <section id="finder" class="finder-section">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <h2>เลือกเกมที่เหมาะกับคุณ</h2>
+            <p class="section-desc">กรองตามแนวเกม แพลตฟอร์ม หรือกดสุ่มเกมแนะนำได้เลย</p>
+          </div>
+          <div class="header-tools">
+            <button id="surpriseBtn" class="btn-outline" type="button">สุ่มแนะนำ 1 เกม</button>
+            <button id="resetBtn" class="btn-ghost-sm" type="button">ล้างตัวกรอง</button>
+          </div>
+        </div>
+
+        <!-- แถบค้นหาและตัวกรอง -->
+        <div class="filter-panel">
+          <div class="search-box">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"></circle>
+              <path d="m21 21-4.3-4.3"></path>
+            </svg>
+            <input id="searchInput" type="search" placeholder="ค้นหาชื่อเกม หรือคีย์เวิร์ด เช่น cozy, co-op, rpg..." autocomplete="off">
+          </div>
+
+          <div class="filter-row">
+            <div class="filter-group">
+              <label for="genreSelect">แนวเกม</label>
+              <select id="genreSelect">
+                <option value="all">ทุกแนวเกม</option>
+                <option value="action-rpg">Action / RPG</option>
+                <option value="cozy-sim">Cozy / Simulation</option>
+                <option value="adventure">Adventure / Story</option>
+                <option value="strategy-puzzle">Strategy / Puzzle</option>
+                <option value="roguelike-indie">Indie / Roguelike</option>
+                <option value="multiplayer">Multiplayer / Competitive</option>
+              </select>
+            </div>
+
+            <div class="filter-group">
+              <label for="platformSelect">แพลตฟอร์ม</label>
+              <select id="platformSelect">
+                <option value="all">ทุกแพลตฟอร์ม</option>
+                <option value="PC">PC</option>
+                <option value="Console">Console (PS / Xbox / Switch)</option>
+                <option value="Mobile">Mobile</option>
+              </select>
+            </div>
+
+            <div class="filter-group">
+              <label for="modeSelect">โหมดการเล่น</label>
+              <select id="modeSelect">
+                <option value="all">ทั้งหมด</option>
+                <option value="solo">เล่นคนเดียว (Solo)</option>
+                <option value="coop">เล่นกับเพื่อน (Co-op / Online)</option>
+              </select>
+            </div>
+
+            <div class="filter-group">
+              <label for="moodSelect">บรรยากาศ</label>
+              <select id="moodSelect">
+                <option value="all">ทุกอารมณ์</option>
+                <option value="chill">ผ่อนคลาย สบายๆ</option>
+                <option value="story">เน้นเนื้อเรื่อง อินกับโลกเกม</option>
+                <option value="challenge">ท้าทาย มันส์ๆ</option>
+                <option value="brain">ใช้ความคิด วางแผน</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- สรุปผลลัพธ์ -->
+        <div class="results-meta">
+          <span id="resultsCount">กำลังแสดงเกมทั้งหมด</span>
+        </div>
+
+        <!-- กริดแสดงรายการเกม -->
+        <div id="gamesGrid" class="games-grid"></div>
+
+        <!-- กรณีไม่พบเกม -->
+        <div id="emptyState" class="empty-state hidden">
+          <p>ไม่พบเกมที่ตรงกับเงื่อนไขนี้ ลองเปลี่ยนตัวกรองหรือกดล้างตัวกรองดูนะ</p>
+          <button id="emptyResetBtn" class="btn-secondary" type="button">แสดงเกมทั้งหมด</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ส่วน Feedback หลังการนำเสนอแอป เพื่อปรับปรุงในอนาคต -->
+    <section id="feedback" class="feedback-section">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <span class="section-badge">Post-Presentation Feedback</span>
+            <h2>Feedback หลังการนำเสนอแอป</h2>
+            <p class="section-desc">ร่วมแสดงความคิดเห็นและเสนอจุดที่ควรพัฒนาต่อยอด เพื่อปรับปรุงแอป find your game ในอนาคต</p>
+          </div>
+        </div>
+
+        <div class="feedback-layout">
+          <!-- ฟอร์มส่ง Feedback -->
+          <form id="feedbackForm" class="feedback-card">
+            <h3>ให้คะแนนและเสนอแนะการพัฒนา</h3>
+            <p class="feedback-card-sub">ความคิดเห็นของคุณจะถูกนำมาสรุปเป็นแนวทางอัปเกรดแอปในเวอร์ชันถัดไป</p>
+
+            <div class="fb-field">
+              <span class="fb-label">1. ความพึงพอใจหลังชมการนำเสนอ (1–5 ดาว)</span>
+              <div class="star-rating" id="starRating" role="radiogroup" aria-label="คะแนนความพึงพอใจ">
+                <button type="button" class="star-btn active" data-rate="1" aria-label="1 ดาว">★</button>
+                <button type="button" class="star-btn active" data-rate="2" aria-label="2 ดาว">★</button>
+                <button type="button" class="star-btn active" data-rate="3" aria-label="3 ดาว">★</button>
+                <button type="button" class="star-btn active" data-rate="4" aria-label="4 ดาว">★</button>
+                <button type="button" class="star-btn active" data-rate="5" aria-label="5 ดาว">★</button>
+                <span id="ratingLabel" class="rating-text">5/5 ยอดเยี่ยมมาก!</span>
+              </div>
+            </div>
+
+            <div class="fb-field">
+              <span class="fb-label">2. หัวข้อที่อยากให้ปรับปรุง / เพิ่มเติมในอนาคต (เลือกได้หลายข้อ)</span>
+              <div class="improve-chips" id="improveChips">
+                <button type="button" class="improve-chip" data-topic="เพิ่มคลังเกมและแนวเกม">เพิ่มคลังเกมและแนวเกม</button>
+                <button type="button" class="improve-chip" data-topic="เพิ่มรูปภาพ / วิดีโอตัวอย่างเกม">เพิ่มรูปภาพ / วิดีโอตัวอย่างเกม</button>
+                <button type="button" class="improve-chip" data-topic="ใส่ลิงก์ร้านค้า (Steam / Store)">ใส่ลิงก์ร้านค้า (Steam / Store)</button>
+                <button type="button" class="improve-chip" data-topic="ระบบแนะนำเกมอัจฉริยะ (AI / Quiz)">ระบบแนะนำเกมอัจฉริยะ (AI / Quiz)</button>
+                <button type="button" class="improve-chip" data-topic="เพิ่มรีวิวและเรตติ้งจากผู้เล่น">เพิ่มรีวิวและเรตติ้งจากผู้เล่น</button>
+                <button type="button" class="improve-chip" data-topic="ปรับปรุง UI / ลูกเล่นเพิ่มเติม">ปรับปรุง UI / ลูกเล่นเพิ่มเติม</button>
+              </div>
+            </div>
+
+            <div class="fb-field fb-row">
+              <div>
+                <label class="fb-label" for="fbAuthor">ชื่อผู้ประเมิน (ไม่บังคับ)</label>
+                <input id="fbAuthor" class="fb-input" type="text" placeholder="เช่น น้องข้าว / ผู้ชม" maxlength="40">
+              </div>
+              <div>
+                <label class="fb-label" for="fbRole">บทบาท</label>
+                <select id="fbRole" class="fb-select">
+                  <option value="ผู้ชมการนำเสนอ">ผู้ชมการนำเสนอ</option>
+                  <option value="อาจารย์ / ผู้ประเมิน">อาจารย์ / ผู้ประเมิน</option>
+                  <option value="เพื่อนร่วมทีม">เพื่อนร่วมทีม</option>
+                  <option value="ผู้ทดลองใช้งาน">ผู้ทดลองใช้งาน</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="fb-field">
+              <label class="fb-label" for="fbComment">3. ข้อเสนอแนะเพิ่มเติมเพื่อปรับปรุงในอนาคต</label>
+              <textarea id="fbComment" class="fb-textarea" placeholder="จุดเด่นที่ชอบ หรือสิ่งที่อยากให้พัฒนาต่อในอนาคต เช่น อยากให้เชื่อมกับ Steam, เพิ่มฟิลเตอร์ราคาเกม..." required></textarea>
+            </div>
+
+            <div class="fb-submit-row">
+              <button type="submit" class="btn-go btn-go-sm">ส่ง Feedback</button>
+              <span id="fbToast" class="fb-toast" aria-live="polite"></span>
+            </div>
+          </form>
+
+          <!-- สรุปผลและรายการ Feedback -->
+          <div class="feedback-card">
+            <h3>สรุปผลเพื่อนำไปพัฒนาต่อ (Roadmap)</h3>
+            <p class="feedback-card-sub">รวบรวมคะแนนและฟีเจอร์ที่ถูกเรียกร้องมากที่สุดหลังการนำเสนอ</p>
+
+            <div class="fb-stats-grid">
+              <div class="fb-stat-box">
+                <div id="fbAvgScore" class="fb-stat-value">—</div>
+                <div class="fb-stat-label">คะแนนความพึงพอใจเฉลี่ย</div>
+              </div>
+              <div class="fb-stat-box">
+                <div id="fbTotalCount" class="fb-stat-value">0</div>
+                <div class="fb-stat-label">จำนวน Feedback ที่ได้รับ</div>
+              </div>
+            </div>
+
+            <div class="fb-field">
+              <span class="fb-label">ประเด็นที่ควรปรับปรุงในอนาคต</span>
+              <div id="roadmapBars" class="roadmap-bars"></div>
+            </div>
+
+            <div class="fb-field" style="margin-bottom: 0;">
+              <span class="fb-label">ความคิดเห็นล่าสุด</span>
+              <div id="feedbackList" class="fb-list"></div>
+            </div>
+
+            <div class="fb-summary-actions">
+              <button id="copyFeedbackBtn" class="btn-outline" type="button">คัดลอกสรุปผล</button>
+              <button id="clearFeedbackBtn" class="btn-ghost-sm" type="button">ล้างข้อมูลทั้งหมด</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal แบบทดสอบสั้น 3 ข้อ -->
+  <div id="quizModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="quizTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="quizTitle">ช่วยหาเกมที่ใช่ใน 3 ข้อ</h3>
+        <button id="closeQuizBtn" class="icon-close" type="button" aria-label="ปิดหน้าต่าง">&times;</button>
+      </div>
+      <form id="quizForm" class="quiz-form">
+        <div class="quiz-question">
+          <p>1. วันนี้อยากเล่นเกมแนวความรู้สึกแบบไหน?</p>
+          <div class="quiz-options">
+            <label><input type="radio" name="mood" value="chill" checked> ผ่อนคลาย สบายๆ ไม่เครียด</label>
+            <label><input type="radio" name="mood" value="challenge"> ตื่นเต้น ท้าทาย แอ็กชันมันส์ๆ</label>
+            <label><input type="radio" name="mood" value="story"> อินกับเนื้อเรื่องและการผจญภัย</label>
+            <label><input type="radio" name="mood" value="brain"> วางแผน แก้ปริศนา ใช้สมอง</label>
+          </div>
+        </div>
+
+        <div class="quiz-question">
+          <p>2. อยากเล่นคนเดียวหรือเล่นกับเพื่อน?</p>
+          <div class="quiz-options">
+            <label><input type="radio" name="mode" value="all" checked> แบบไหนก็ได้</label>
+            <label><input type="radio" name="mode" value="solo"> เล่นคนเดียวเงียบๆ</label>
+            <label><input type="radio" name="mode" value="coop"> เล่นกับเพื่อน / Co-op</label>
+          </div>
+        </div>
+
+        <div class="quiz-question">
+          <p>3. สะดวกเล่นบนแพลตฟอร์มไหน?</p>
+          <div class="quiz-options">
+            <label><input type="radio" name="platform" value="all" checked> ได้หมดทุกเครื่อง</label>
+            <label><input type="radio" name="platform" value="PC"> PC</label>
+            <label><input type="radio" name="platform" value="Console"> Console</label>
+            <label><input type="radio" name="platform" value="Mobile"> Mobile</label>
+          </div>
+        </div>
+
+        <div class="modal-actions">
+          <button type="submit" class="btn-go btn-go-sm">ค้นหาเลย!</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <p>find your game — ออกแบบให้เรียบง่าย เพื่อช่วยให้คุณเจอเกมโปรดเกมถัดไป</p>
+  </footer>
+
+  <script>
+const GAMES = [
+  {
+    id: "stardew-valley",
+    title: "Stardew Valley",
+    genre: "cozy-sim",
+    genreLabel: "Cozy / Simulation",
+    platforms: ["PC", "Console", "Mobile"],
+    mode: ["solo", "coop"],
+    mood: "chill",
+    desc: "ทำฟาร์ม เลี้ยงสัตว์ ผูกมิตรกับชาวเมือง และใช้ชีวิตสโลว์ไลฟ์ในแบบของคุณ",
+    gradient: "linear-gradient(135deg, #2d8a68, #58b368)"
+  },
+  {
+    id: "hades",
+    title: "Hades",
+    genre: "roguelike-indie",
+    genreLabel: "Indie / Roguelike",
+    platforms: ["PC", "Console", "Mobile"],
+    mode: ["solo"],
+    mood: "challenge",
+    desc: "ต่อสู้ฝ่าแดนนรกในสไตล์แอ็กชันรวดเร็ว เล่นซ้ำได้ไม่เบื่อพร้อมเนื้อเรื่องเข้มข้น",
+    gradient: "linear-gradient(135deg, #b8293d, #e06b3c)"
+  },
+  {
+    id: "it-takes-two",
+    title: "It Takes Two",
+    genre: "adventure",
+    genreLabel: "Adventure / Co-op",
+    platforms: ["PC", "Console"],
+    mode: ["coop"],
+    mood: "story",
+    desc: "เกมผจญภัย Co-op สองคนสุดสร้างสรรค์ เต็มไปด้วยด่านปริศนาและเรื่องราวน่ารัก",
+    gradient: "linear-gradient(135deg, #3c6fe0, #8f5ce6)"
+  },
+  {
+    id: "elden-ring",
+    title: "Elden Ring",
+    genre: "action-rpg",
+    genreLabel: "Action / RPG",
+    platforms: ["PC", "Console"],
+    mode: ["solo", "coop"],
+    mood: "challenge",
+    desc: "ออกสำรวจโลกกว้างแฟนตาซีอันยิ่งใหญ่และท้าทายฝีมือกับบอสระดับตำนาน",
+    gradient: "linear-gradient(135deg, #8c6a2b, #3a3f4d)"
+  },
+  {
+    id: "dave-the-diver",
+    title: "Dave the Diver",
+    genre: "cozy-sim",
+    genreLabel: "Cozy / Adventure",
+    platforms: ["PC", "Console"],
+    mode: ["solo"],
+    mood: "chill",
+    desc: "กลางวันดำน้ำจับปลาใต้ทะเลลึก กลางคืนเปิดร้านซูชิสุดป่วน สนุกและผ่อนคลาย",
+    gradient: "linear-gradient(135deg, #16689c, #24b3a8)"
+  },
+  {
+    id: "hollow-knight",
+    title: "Hollow Knight",
+    genre: "roguelike-indie",
+    genreLabel: "Indie / Metroidvania",
+    platforms: ["PC", "Console"],
+    mode: ["solo"],
+    mood: "challenge",
+    desc: "ผจญภัยในอาณาจักรแมลงใต้ดินที่งดงาม ลึกลับ และท้าทายทุกย่างก้าว",
+    gradient: "linear-gradient(135deg, #27324a, #5c6f91)"
+  },
+  {
+    id: "baldurs-gate-3",
+    title: "Baldur's Gate 3",
+    genre: "action-rpg",
+    genreLabel: "RPG / Strategy",
+    platforms: ["PC", "Console"],
+    mode: ["solo", "coop"],
+    mood: "story",
+    desc: "RPG ที่ทุกการตัดสินใจเปลี่ยนเส้นทางเรื่องราว เล่นคนเดียวหรือปาร์ตี้กับเพื่อนก็สนุก",
+    gradient: "linear-gradient(135deg, #6b2434, #9c572b)"
+  },
+  {
+    id: "portal-2",
+    title: "Portal 2",
+    genre: "strategy-puzzle",
+    genreLabel: "Puzzle / Sci-Fi",
+    platforms: ["PC", "Console"],
+    mode: ["solo", "coop"],
+    mood: "brain",
+    desc: "ไขปริศนาด้วยปืนเปิดประตูมิติ พร้อมบทสนทนาชวนขำและโหมดเล่นคู่สุดฉลาด",
+    gradient: "linear-gradient(135deg, #1b6ca8, #e67e22)"
+  },
+  {
+    id: "minecraft",
+    title: "Minecraft",
+    genre: "cozy-sim",
+    genreLabel: "Sandbox / Survival",
+    platforms: ["PC", "Console", "Mobile"],
+    mode: ["solo", "coop"],
+    mood: "chill",
+    desc: "สร้างโลกไร้ขีดจำกัด ออกสำรวจ ผจญภัย หรือสร้างบ้านกับเพื่อนได้ทุกที่ทุกเวลา",
+    gradient: "linear-gradient(135deg, #3c8d40, #6d5239)"
+  },
+  {
+    id: "civilization-vi",
+    title: "Civilization VI",
+    genre: "strategy-puzzle",
+    genreLabel: "Strategy",
+    platforms: ["PC", "Console", "Mobile"],
+    mode: ["solo", "coop"],
+    mood: "brain",
+    desc: "สร้างอาณาจักรตั้งแต่ยุคหินจนถึงยุคอวกาศ วางแผนการทูตและการรบแบบผลัดตาเดิน",
+    gradient: "linear-gradient(135deg, #9a6d28, #2b5978)"
+  },
+  {
+    id: "valorant",
+    title: "VALORANT",
+    genre: "multiplayer",
+    genreLabel: "Multiplayer / FPS",
+    platforms: ["PC", "Console"],
+    mode: ["coop"],
+    mood: "challenge",
+    desc: "เกมยิงเชิงกลยุทธ์ 5v5 ใช้ความแม่นยำและสกิลเฉพาะตัวของเอเจนท์ร่วมกับทีม",
+    gradient: "linear-gradient(135deg, #d9384a, #212a3d)"
+  },
+  {
+    id: "the-witcher-3",
+    title: "The Witcher 3: Wild Hunt",
+    genre: "adventure",
+    genreLabel: "Adventure / RPG",
+    platforms: ["PC", "Console"],
+    mode: ["solo"],
+    mood: "story",
+    desc: "สวมบทบาทนักล่าอสูรออกตามหาความจริงในโลกแฟนตาซีที่เต็มไปด้วยเรื่องราวระดับมาสเตอร์พีซ",
+    gradient: "linear-gradient(135deg, #3b4659, #7d362d)"
+  },
+  {
+    id: "celeste",
+    title: "Celeste",
+    genre: "roguelike-indie",
+    genreLabel: "Indie / Platformer",
+    platforms: ["PC", "Console"],
+    mode: ["solo"],
+    mood: "challenge",
+    desc: "ปีนยอดเขา Celeste ผ่านด่านกระโดดสุดท้าทาย พร้อมดนตรีไพเราะและเนื้อหาให้กำลังใจ",
+    gradient: "linear-gradient(135deg, #4b3f72, #d45d79)"
+  },
+  {
+    id: "genshin-impact",
+    title: "Genshin Impact",
+    genre: "action-rpg",
+    genreLabel: "Action / Open World",
+    platforms: ["PC", "Console", "Mobile"],
+    mode: ["solo", "coop"],
+    mood: "story",
+    desc: "ผจญภัยในโลกแฟนตาซีภาพอนิเมะ สลับตัวละครผสานธาตุ เล่นฟรีได้ทั้งมือถือและพีซี",
+    gradient: "linear-gradient(135deg, #2d7da8, #7b61d1)"
+  },
+  {
+    id: "animal-crossing",
+    title: "Animal Crossing: New Horizons",
+    genre: "cozy-sim",
+    genreLabel: "Cozy / Life Sim",
+    platforms: ["Console"],
+    mode: ["solo", "coop"],
+    mood: "chill",
+    desc: "ตกแต่งเกาะส่วนตัว ตกปลา จับแมลง และเยี่ยมชมเกาะเพื่อนอย่างสบายใจ",
+    gradient: "linear-gradient(135deg, #42b883, #4aa3df)"
+  },
+  {
+    id: "overcooked-2",
+    title: "Overcooked! 2",
+    genre: "multiplayer",
+    genreLabel: "Party / Co-op",
+    platforms: ["PC", "Console"],
+    mode: ["coop"],
+    mood: "chill",
+    desc: "เกมทำอาหารสุดป่วนที่ต้องช่วยกันเสิร์ฟให้ทันเวลา เล่นกับเพื่อนแล้วฮาแน่นอน",
+    gradient: "linear-gradient(135deg, #e07b39, #c93b4b)"
+  }
+];
+
+const GAME_LOGOS = {
+  "stardew-valley": `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20c4 0 7-3 7-7 0-3-3-5-7-5s-7 2-7 5c0 4 3 7 7 7Z"/><path d="M12 8V3"/><path d="M12 5c2-2 4-2 5 0"/><path d="M12 6C10 4 8 4 7 6"/></svg>`,
+  "hades": `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20"/><path d="M5 5v5a7 7 0 0 0 14 0V5"/><path d="m8 18 4 4 4-4"/></svg>`,
+  "it-takes-two": `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="3"/><circle cx="16" cy="8" r="3"/><path d="M4 19a4 4 0 0 1 8 0"/><path d="M12 19a4 4 0 0 1 8 0"/></svg>`,
+  "elden-ring": `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="9" r="5"/><circle cx="9" cy="14" r="5"/><circle cx="15" cy="14" r="5"/><path d="M12 3v18"/></svg>`,
+  "dave-the-diver": `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="8" rx="4"/><path d="M9 12h.01M15 12h.01"/><path d="M19 8V4"/></svg>`,
+  "hollow-knight": `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3c0 3 2 5 2 5h6s2-2 2-5c2 3 2 6 1 9 0 5-2.5 9-6 9s-6-4-6-9c-1-3-1-6 1-9Z"/><circle cx="9.5" cy="14" r="1.3" fill="currentColor"/><circle cx="14.5" cy="14" r="1.3" fill="currentColor"/></svg>`,
+  "baldurs-gate-3": `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><polygon points="12 2 21 7 21 17 12 22 3 17 3 7"/><path d="M12 2v6l8 9M12 8 4 17M4 7l8 10 8-10"/></svg>`,
+  "portal-2": `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><ellipse cx="8" cy="12" rx="4" ry="7"/><ellipse cx="16" cy="12" rx="4" ry="7"/><path d="M10 12h4"/></svg>`,
+  "minecraft": `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 2 21 7v10l-9 5-9-5V7l9-5Z"/><path d="M3 7l9 5 9-5M12 12v10"/></svg>`,
+  "civilization-vi": `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polygon points="15 9 13 13 9 15 11 11 15 9"/></svg>`,
+  "valorant": `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 5v6l7 8h4L3 5Z"/><path d="M21 5v6l-4 4.5h-4L21 5Z"/></svg>`,
+  "the-witcher-3": `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m4 4 16 16M20 4 4 20"/><path d="M12 7l4 4-4 7-4-7 4-4Z"/></svg>`,
+  "celeste": `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 20 7-12 4 6 3-4 4 10H3Z"/><path d="M12 3l1 2 2 1-2 1-1 2-1-2-2-1 2-1 1-2Z"/></svg>`,
+  "genshin-impact": `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 2 14.8 9.2 22 12l-7.2 2.8L12 22l-2.8-7.2L2 12l7.2-2.8L12 2Z"/></svg>`,
+  "animal-crossing": `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 5c-7 0-12 4-12 10 0 2 1 4 3 4 6 0 10-5 10-12a4 4 0 0 0-1-2Z"/><path d="M7 15c-2 2-3 4-3 5"/><path d="M11 14c2-2 4-4 6-5"/></svg>`,
+  "overcooked-2": `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 14a4 4 0 0 1-.5-7.9A5 5 0 0 1 15 4a4.5 4.5 0 0 1 3 8.1V17H6v-3Z"/><path d="M6 20h12"/></svg>`
+};
+
+function getGameLogoSvg(gameId) {
+  return GAME_LOGOS[gameId] || `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="12" rx="4"/><path d="M6 12h4M8 10v4"/></svg>`;
+}
+
+const FAVORITES_KEY = "find_your_game_favorites";
+
+const state = {
+  search: "",
+  genre: "all",
+  platform: "all",
+  mode: "all",
+  mood: "all",
+  onlyFavorites: false,
+  highlightedId: null,
+  favorites: loadFavorites()
+};
+
+const elements = {
+  gamesGrid: document.getElementById("gamesGrid"),
+  emptyState: document.getElementById("emptyState"),
+  resultsCount: document.getElementById("resultsCount"),
+  searchInput: document.getElementById("searchInput"),
+  genreSelect: document.getElementById("genreSelect"),
+  platformSelect: document.getElementById("platformSelect"),
+  modeSelect: document.getElementById("modeSelect"),
+  moodSelect: document.getElementById("moodSelect"),
+  favCount: document.getElementById("favCount"),
+  favoritesToggleBtn: document.getElementById("favoritesToggleBtn"),
+  surpriseBtn: document.getElementById("surpriseBtn"),
+  resetBtn: document.getElementById("resetBtn"),
+  emptyResetBtn: document.getElementById("emptyResetBtn"),
+  quizModal: document.getElementById("quizModal"),
+  openQuizBtn: document.getElementById("openQuizBtn"),
+  closeQuizBtn: document.getElementById("closeQuizBtn"),
+  quizForm: document.getElementById("quizForm")
+};
+
+function loadFavorites() {
+  try {
+    const raw = localStorage.getItem(FAVORITES_KEY);
+    return raw ? JSON.parse(raw) : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveFavorites() {
+  try {
+    localStorage.setItem(FAVORITES_KEY, JSON.stringify(state.favorites));
+  } catch {
+    // ข้ามหากเบราว์เซอร์ไม่รองรับ localStorage
+  }
+}
+
+function getFilteredGames() {
+  const query = state.search.trim().toLowerCase();
+
+  return GAMES.filter((game) => {
+    if (state.onlyFavorites && !state.favorites.includes(game.id)) return false;
+    if (state.genre !== "all" && game.genre !== state.genre) return false;
+    if (state.platform !== "all" && !game.platforms.includes(state.platform)) return false;
+    if (state.mode !== "all" && !game.mode.includes(state.mode)) return false;
+    if (state.mood !== "all" && game.mood !== state.mood) return false;
+
+    if (query) {
+      const haystack = [
+        game.title,
+        game.genreLabel,
+        game.desc,
+        ...game.platforms,
+        ...game.mode
+      ].join(" ").toLowerCase();
+      if (!haystack.includes(query)) return false;
+    }
+
+    return true;
+  });
+}
+
+function formatModeLabel(modes) {
+  if (modes.includes("solo") && modes.includes("coop")) return "Solo / Co-op";
+  return modes.includes("coop") ? "Co-op / Online" : "Solo";
+}
+
+function renderGames() {
+  const filtered = getFilteredGames();
+  elements.favCount.textContent = String(state.favorites.length);
+
+  if (state.onlyFavorites) {
+    elements.resultsCount.textContent = `เกมที่บันทึกไว้: ${filtered.length} เกม`;
+  } else {
+    elements.resultsCount.textContent = `พบเกมที่ตรงเงื่อนไข ${filtered.length} จาก ${GAMES.length} เกม`;
+  }
+
+  if (filtered.length === 0) {
+    elements.gamesGrid.innerHTML = "";
+    elements.emptyState.classList.remove("hidden");
+    return;
+  }
+
+  elements.emptyState.classList.add("hidden");
+
+  elements.gamesGrid.innerHTML = filtered
+    .map((game) => {
+      const isFav = state.favorites.includes(game.id);
+      const isHighlighted = state.highlightedId === game.id;
+      const platformTags = game.platforms.map((p) => `<span class="tag">${p}</span>`).join("");
+
+      return `
+        <article class="game-card ${isHighlighted ? "highlighted" : ""}" data-id="${game.id}">
+          <div class="game-banner" style="background: ${game.gradient}">
+            <span class="game-genre-pill">${game.genreLabel}</span>
+            <span class="game-banner-emblem" aria-hidden="true">${getGameLogoSvg(game.id)}</span>
+            <button
+              class="fav-btn ${isFav ? "active" : ""}"
+              type="button"
+              data-fav-id="${game.id}"
+              aria-label="${isFav ? "นำออกจากเกมที่บันทึก" : "บันทึกเกมที่ชอบ"}"
+              title="${isFav ? "นำออก" : "บันทึกเกมที่ชอบ"}"
+            >
+              ${isFav ? "♥" : "♡"}
+            </button>
+          </div>
+          <div class="game-body">
+            <h3 class="game-title">${game.title}</h3>
+            <p class="game-desc">${game.desc}</p>
+            <div class="game-tags">
+              ${platformTags}
+              <span class="tag">${formatModeLabel(game.mode)}</span>
+            </div>
+          </div>
+        </article>
+      `;
+    })
+    .join("");
+}
+
+function resetFilters() {
+  state.search = "";
+  state.genre = "all";
+  state.platform = "all";
+  state.mode = "all";
+  state.mood = "all";
+  state.onlyFavorites = false;
+  state.highlightedId = null;
+
+  elements.searchInput.value = "";
+  elements.genreSelect.value = "all";
+  elements.platformSelect.value = "all";
+  elements.modeSelect.value = "all";
+  elements.moodSelect.value = "all";
+  elements.favoritesToggleBtn.setAttribute("aria-pressed", "false");
+
+  renderGames();
+}
+
+function toggleFavorite(gameId) {
+  if (state.favorites.includes(gameId)) {
+    state.favorites = state.favorites.filter((id) => id !== gameId);
+  } else {
+    state.favorites.push(gameId);
+  }
+  saveFavorites();
+  renderGames();
+}
+
+function pickRandomGame() {
+  const pool = getFilteredGames();
+  const list = pool.length > 0 ? pool : GAMES;
+  if (pool.length === 0) resetFilters();
+
+  const chosen = list[Math.floor(Math.random() * list.length)];
+  state.highlightedId = chosen.id;
+  renderGames();
+
+  const card = elements.gamesGrid.querySelector(`[data-id="${chosen.id}"]`);
+  if (card) {
+    card.scrollIntoView({ behavior: "smooth", block: "center" });
+  }
+}
+
+elements.searchInput.addEventListener("input", (e) => {
+  state.search = e.target.value;
+  state.highlightedId = null;
+  renderGames();
+});
+
+elements.genreSelect.addEventListener("change", (e) => {
+  state.genre = e.target.value;
+  state.highlightedId = null;
+  renderGames();
+});
+
+elements.platformSelect.addEventListener("change", (e) => {
+  state.platform = e.target.value;
+  state.highlightedId = null;
+  renderGames();
+});
+
+elements.modeSelect.addEventListener("change", (e) => {
+  state.mode = e.target.value;
+  state.highlightedId = null;
+  renderGames();
+});
+
+elements.moodSelect.addEventListener("change", (e) => {
+  state.mood = e.target.value;
+  state.highlightedId = null;
+  renderGames();
+});
+
+elements.favoritesToggleBtn.addEventListener("click", () => {
+  state.onlyFavorites = !state.onlyFavorites;
+  elements.favoritesToggleBtn.setAttribute("aria-pressed", String(state.onlyFavorites));
+  if (state.onlyFavorites) {
+    document.getElementById("finder").scrollIntoView({ behavior: "smooth" });
+  }
+  renderGames();
+});
+
+elements.gamesGrid.addEventListener("click", (e) => {
+  const btn = e.target.closest("[data-fav-id]");
+  if (!btn) return;
+  toggleFavorite(btn.dataset.favId);
+});
+
+elements.surpriseBtn.addEventListener("click", pickRandomGame);
+elements.resetBtn.addEventListener("click", resetFilters);
+elements.emptyResetBtn.addEventListener("click", resetFilters);
+
+elements.openQuizBtn.addEventListener("click", () => {
+  elements.quizModal.classList.remove("hidden");
+});
+
+elements.closeQuizBtn.addEventListener("click", () => {
+  elements.quizModal.classList.add("hidden");
+});
+
+elements.quizModal.addEventListener("click", (e) => {
+  if (e.target === elements.quizModal) {
+    elements.quizModal.classList.add("hidden");
+  }
+});
+
+elements.quizForm.addEventListener("submit", (e) => {
+  e.preventDefault();
+  const formData = new FormData(elements.quizForm);
+
+  state.onlyFavorites = false;
+  state.search = "";
+  state.genre = "all";
+  state.mood = formData.get("mood") || "all";
+  state.mode = formData.get("mode") || "all";
+  state.platform = formData.get("platform") || "all";
+  state.highlightedId = null;
+
+  elements.searchInput.value = "";
+  elements.genreSelect.value = "all";
+  elements.moodSelect.value = state.mood;
+  elements.modeSelect.value = state.mode;
+  elements.platformSelect.value = state.platform;
+  elements.favoritesToggleBtn.setAttribute("aria-pressed", "false");
+
+  elements.quizModal.classList.add("hidden");
+  renderGames();
+  document.getElementById("finder").scrollIntoView({ behavior: "smooth" });
+});
+
+renderGames();
+
+// ===== ธีมพื้นหลัง & เอฟเฟกต์ Spotlight =====
+const THEME_KEY = "find_your_game_theme";
+const themeButtons = document.querySelectorAll("[data-theme-choice]");
+const bgSpotlight = document.getElementById("bgSpotlight");
+
+function applyTheme(theme) {
+  if (theme === "cyber") {
+    document.body.removeAttribute("data-theme");
+  } else {
+    document.body.setAttribute("data-theme", theme);
+  }
+  themeButtons.forEach((btn) => {
+    btn.classList.toggle("active", btn.dataset.themeChoice === theme);
+  });
+  try {
+    localStorage.setItem(THEME_KEY, theme);
+  } catch {
+    // ข้ามหากเบราว์เซอร์ไม่รองรับ localStorage
+  }
+}
+
+try {
+  const savedTheme = localStorage.getItem(THEME_KEY);
+  if (savedTheme) applyTheme(savedTheme);
+} catch {
+  // ข้าม
+}
+
+themeButtons.forEach((btn) => {
+  btn.addEventListener("click", () => applyTheme(btn.dataset.themeChoice));
+});
+
+window.addEventListener("pointermove", (e) => {
+  if (!bgSpotlight) return;
+  bgSpotlight.style.setProperty("--mx", `${e.clientX}px`);
+  bgSpotlight.style.setProperty("--my", `${e.clientY}px`);
+});
+
+// ===== หิมะโลโก้เกมตก + คลิกเพื่อวาร์ปไปยังเกมนั้น =====
+const SNOW_KEY = "find_your_game_snow";
+const snowAmbient = document.getElementById("snowAmbient");
+const fallingLogosLayer = document.getElementById("fallingLogosLayer");
+const snowToggleBtn = document.getElementById("snowToggleBtn");
+const warpFlash = document.getElementById("warpFlash");
+const warpToast = document.getElementById("warpToast");
+let warpToastTimer = null;
+
+function warpToGame(gameId) {
+  const game = GAMES.find((g) => g.id === gameId);
+  if (!game) return;
+
+  if (elements.quizModal && !elements.quizModal.classList.contains("hidden")) {
+    elements.quizModal.classList.add("hidden");
+  }
+
+  const visibleNow = getFilteredGames().some((g) => g.id === gameId);
+  if (!visibleNow) {
+    resetFilters();
+  }
+
+  state.highlightedId = gameId;
+  renderGames();
+
+  const card = elements.gamesGrid.querySelector(`[data-id="${gameId}"]`);
+  if (card) {
+    card.scrollIntoView({ behavior: "smooth", block: "center" });
+    card.classList.remove("warp-target");
+    void card.offsetWidth;
+    card.classList.add("warp-target");
+  }
+
+  if (warpFlash) {
+    warpFlash.classList.remove("active");
+    void warpFlash.offsetWidth;
+    warpFlash.classList.add("active");
+  }
+
+  if (warpToast) {
+    warpToast.textContent = `⚡ วาร์ปไปยัง: ${game.title}`;
+    warpToast.classList.add("show");
+    clearTimeout(warpToastTimer);
+    warpToastTimer = setTimeout(() => {
+      warpToast.classList.remove("show");
+    }, 2600);
+  }
+}
+
+function createAmbientSnow() {
+  if (!snowAmbient) return;
+  const flakes = [];
+  for (let i = 0; i < 28; i += 1) {
+    const left = ((i * 37 + 11) % 96) + 2;
+    const size = 2.5 + (i % 4);
+    const dur = 9 + (i % 7) * 1.8;
+    const delay = -((i * 1.9) % dur);
+    const drift = (i % 2 === 0 ? 1 : -1) * (18 + (i % 5) * 8);
+    flakes.push(
+      `<span class="snow-flake" style="--sx:${left}%; --ssize:${size}px; --sdur:${dur}s; --sdelay:${delay}s; --sdrift:${drift}px;"></span>`
+    );
+  }
+  snowAmbient.innerHTML = flakes.join("");
+}
+
+function setFallingLogoCard(btn, game) {
+  btn.dataset.warpGameId = game.id;
+  btn.style.background = game.gradient;
+  btn.setAttribute("aria-label", `วาร์ปไปยังเกม ${game.title}`);
+  btn.innerHTML = `${getGameLogoSvg(game.id)}<span class="falling-logo-label">⚡ วาร์ป: ${escapeHtml(game.title)}</span>`;
+}
+
+function initFallingLogos() {
+  if (!fallingLogosLayer) return;
+  const slotCount = 14;
+  const lanePositions = [4, 11, 18, 25, 32, 39, 47, 54, 61, 68, 75, 82, 88, 93];
+
+  for (let i = 0; i < slotCount; i += 1) {
+    const game = GAMES[i % GAMES.length];
+    const wrap = document.createElement("div");
+    wrap.className = "falling-logo-wrap";
+
+    const fallDur = 14 + (i % 6) * 2.2;
+    const fallDelay = -((i * 2.3) % fallDur);
+    const swayDur = 3.6 + (i % 4) * 0.7;
+    const size = 46 + (i % 3) * 5;
+
+    wrap.style.setProperty("--x", `${lanePositions[i]}%`);
+    wrap.style.setProperty("--fall-dur", `${fallDur}s`);
+    wrap.style.setProperty("--fall-delay", `${fallDelay}s`);
+
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "falling-logo-btn";
+    btn.style.setProperty("--sway-dur", `${swayDur}s`);
+    btn.style.setProperty("--size", `${size}px`);
+    setFallingLogoCard(btn, game);
+
+    wrap.addEventListener("animationiteration", () => {
+      const nextGame = GAMES[Math.floor(Math.random() * GAMES.length)];
+      const jitter = (Math.random() - 0.5) * 6;
+      const nextX = Math.min(93, Math.max(3, lanePositions[i] + jitter));
+      wrap.style.setProperty("--x", `${nextX.toFixed(1)}%`);
+      setFallingLogoCard(btn, nextGame);
+    });
+
+    wrap.appendChild(btn);
+    fallingLogosLayer.appendChild(wrap);
+  }
+
+  fallingLogosLayer.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-warp-game-id]");
+    if (!btn) return;
+    warpToGame(btn.dataset.warpGameId);
+  });
+}
+
+function setSnowEnabled(enabled) {
+  if (fallingLogosLayer) {
+    fallingLogosLayer.classList.toggle("is-hidden", !enabled);
+  }
+  if (snowAmbient) {
+    snowAmbient.style.display = enabled ? "" : "none";
+  }
+  if (snowToggleBtn) {
+    snowToggleBtn.setAttribute("aria-pressed", String(enabled));
+  }
+  try {
+    localStorage.setItem(SNOW_KEY, enabled ? "on" : "off");
+  } catch {
+    // ข้ามหากเบราว์เซอร์ไม่รองรับ localStorage
+  }
+}
+
+createAmbientSnow();
+initFallingLogos();
+
+try {
+  const savedSnow = localStorage.getItem(SNOW_KEY);
+  if (savedSnow === "off") setSnowEnabled(false);
+} catch {
+  // ข้าม
+}
+
+if (snowToggleBtn) {
+  snowToggleBtn.addEventListener("click", () => {
+    const currentlyOn = snowToggleBtn.getAttribute("aria-pressed") === "true";
+    setSnowEnabled(!currentlyOn);
+  });
+}
+
+// ===== ระบบ Feedback หลังการนำเสนอแอป =====
+const FEEDBACK_KEY = "find_your_game_feedback";
+const RATING_TEXTS = {
+  1: "1/5 ต้องปรับปรุงอีกมาก",
+  2: "2/5 พอใช้ มีจุดที่ควรแก้ไข",
+  3: "3/5 ดี แต่ต่อยอดได้อีก",
+  4: "4/5 ดีมาก น่าสนใจ",
+  5: "5/5 ยอดเยี่ยมมาก!"
+};
+const ROADMAP_TOPICS = [
+  "เพิ่มคลังเกมและแนวเกม",
+  "เพิ่มรูปภาพ / วิดีโอตัวอย่างเกม",
+  "ใส่ลิงก์ร้านค้า (Steam / Store)",
+  "ระบบแนะนำเกมอัจฉริยะ (AI / Quiz)",
+  "เพิ่มรีวิวและเรตติ้งจากผู้เล่น",
+  "ปรับปรุง UI / ลูกเล่นเพิ่มเติม"
+];
+
+let selectedRating = 5;
+let selectedTopics = [];
+let feedbackItems = loadFeedback();
+
+const fbElements = {
+  form: document.getElementById("feedbackForm"),
+  starBtns: document.querySelectorAll("#starRating .star-btn"),
+  ratingLabel: document.getElementById("ratingLabel"),
+  improveChips: document.querySelectorAll("#improveChips .improve-chip"),
+  author: document.getElementById("fbAuthor"),
+  role: document.getElementById("fbRole"),
+  comment: document.getElementById("fbComment"),
+  toast: document.getElementById("fbToast"),
+  avgScore: document.getElementById("fbAvgScore"),
+  totalCount: document.getElementById("fbTotalCount"),
+  roadmapBars: document.getElementById("roadmapBars"),
+  list: document.getElementById("feedbackList"),
+  copyBtn: document.getElementById("copyFeedbackBtn"),
+  clearBtn: document.getElementById("clearFeedbackBtn")
+};
+
+function escapeHtml(text) {
+  return String(text)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#039;");
+}
+
+function loadFeedback() {
+  try {
+    const raw = localStorage.getItem(FEEDBACK_KEY);
+    return raw ? JSON.parse(raw) : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveFeedback() {
+  try {
+    localStorage.setItem(FEEDBACK_KEY, JSON.stringify(feedbackItems));
+  } catch {
+    // ข้ามหากเบราว์เซอร์ไม่รองรับ localStorage
+  }
+}
+
+function updateStarUI(rating) {
+  selectedRating = rating;
+  fbElements.starBtns.forEach((btn) => {
+    const val = Number(btn.dataset.rate);
+    btn.classList.toggle("active", val <= rating);
+  });
+  fbElements.ratingLabel.textContent = RATING_TEXTS[rating] || "";
+}
+
+function renderFeedback() {
+  const total = feedbackItems.length;
+  fbElements.totalCount.textContent = String(total);
+
+  if (total === 0) {
+    fbElements.avgScore.textContent = "—";
+  } else {
+    const sum = feedbackItems.reduce((acc, item) => acc + item.rating, 0);
+    fbElements.avgScore.textContent = `${(sum / total).toFixed(1)} / 5`;
+  }
+
+  const counts = {};
+  ROADMAP_TOPICS.forEach((topic) => {
+    counts[topic] = 0;
+  });
+  feedbackItems.forEach((item) => {
+    (item.topics || []).forEach((topic) => {
+      if (topic in counts) counts[topic] += 1;
+    });
+  });
+
+  const maxVote = Math.max(1, ...Object.values(counts));
+  const sortedTopics = [...ROADMAP_TOPICS].sort((a, b) => counts[b] - counts[a]);
+
+  fbElements.roadmapBars.innerHTML = sortedTopics
+    .map((topic) => {
+      const count = counts[topic];
+      const pct = total === 0 ? 0 : Math.round((count / maxVote) * 100);
+      return `
+        <div class="roadmap-bar-item">
+          <div class="roadmap-bar-head">
+            <span>${escapeHtml(topic)}</span>
+            <span>${count} โหวต</span>
+          </div>
+          <div class="roadmap-bar-track">
+            <div class="roadmap-bar-fill" style="width: ${pct}%"></div>
+          </div>
+        </div>
+      `;
+    })
+    .join("");
+
+  if (total === 0) {
+    fbElements.list.innerHTML = `<div class="fb-empty">ยังไม่มี Feedback — ลองกรอกแบบฟอร์มด้านซ้ายหลังจบการนำเสนอได้เลย!</div>`;
+    return;
+  }
+
+  fbElements.list.innerHTML = feedbackItems
+    .map((item) => {
+      const stars = "★".repeat(item.rating) + "☆".repeat(5 - item.rating);
+      const tagsHtml = (item.topics || [])
+        .map((t) => `<span class="fb-item-tag">${escapeHtml(t)}</span>`)
+        .join("");
+
+      return `
+        <article class="fb-item" data-fb-id="${item.id}">
+          <div class="fb-item-head">
+            <div>
+              <span class="fb-item-author">${escapeHtml(item.author || "ผู้ไม่ประสงค์ออกนาม")}</span>
+              <span class="fb-item-role">(${escapeHtml(item.role || "ผู้ชม")})</span>
+            </div>
+            <span class="fb-item-stars" aria-label="${item.rating} ดาว">${stars}</span>
+          </div>
+          <p class="fb-item-comment">${escapeHtml(item.comment)}</p>
+          ${tagsHtml ? `<div class="fb-item-tags">${tagsHtml}</div>` : ""}
+          <div class="fb-item-foot">
+            <span>${escapeHtml(item.createdAt)}</span>
+            <button type="button" class="fb-delete-btn" data-delete-fb="${item.id}">ลบ</button>
+          </div>
+        </article>
+      `;
+    })
+    .join("");
+}
+
+fbElements.starBtns.forEach((btn) => {
+  btn.addEventListener("click", () => updateStarUI(Number(btn.dataset.rate)));
+});
+
+fbElements.improveChips.forEach((chip) => {
+  chip.addEventListener("click", () => {
+    const topic = chip.dataset.topic;
+    if (selectedTopics.includes(topic)) {
+      selectedTopics = selectedTopics.filter((t) => t !== topic);
+      chip.classList.remove("selected");
+    } else {
+      selectedTopics.push(topic);
+      chip.classList.add("selected");
+    }
+  });
+});
+
+fbElements.form.addEventListener("submit", (e) => {
+  e.preventDefault();
+  const comment = fbElements.comment.value.trim();
+  if (!comment) return;
+
+  const now = new Date();
+  const createdAt = now.toLocaleString("th-TH", {
+    dateStyle: "short",
+    timeStyle: "short"
+  });
+
+  const newEntry = {
+    id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+    rating: selectedRating,
+    topics: [...selectedTopics],
+    author: fbElements.author.value.trim() || "ผู้ไม่ประสงค์ออกนาม",
+    role: fbElements.role.value,
+    comment,
+    createdAt
+  };
+
+  feedbackItems.unshift(newEntry);
+  saveFeedback();
+  renderFeedback();
+
+  fbElements.comment.value = "";
+  fbElements.author.value = "";
+  selectedTopics = [];
+  fbElements.improveChips.forEach((c) => c.classList.remove("selected"));
+  updateStarUI(5);
+
+  fbElements.toast.textContent = "บันทึก Feedback เรียบร้อยแล้ว ขอบคุณครับ!";
+  setTimeout(() => {
+    fbElements.toast.textContent = "";
+  }, 3500);
+});
+
+fbElements.list.addEventListener("click", (e) => {
+  const btn = e.target.closest("[data-delete-fb]");
+  if (!btn) return;
+  const id = btn.dataset.deleteFb;
+  feedbackItems = feedbackItems.filter((item) => item.id !== id);
+  saveFeedback();
+  renderFeedback();
+});
+
+fbElements.copyBtn.addEventListener("click", async () => {
+  if (feedbackItems.length === 0) {
+    fbElements.toast.textContent = "ยังไม่มี Feedback ให้คัดลอก";
+    setTimeout(() => { fbElements.toast.textContent = ""; }, 2500);
+    return;
+  }
+
+  const avg = (feedbackItems.reduce((s, i) => s + i.rating, 0) / feedbackItems.length).toFixed(1);
+  const lines = [
+    `สรุป Feedback แอป find your game (ทั้งหมด ${feedbackItems.length} รายการ | คะแนนเฉลี่ย ${avg}/5)`,
+    ...feedbackItems.map((i, idx) =>
+      `${idx + 1}. [${i.rating}/5] ${i.author} (${i.role}): ${i.comment}` +
+      (i.topics && i.topics.length ? ` | อยากให้พัฒนา: ${i.topics.join(", ")}` : "")
+    )
+  ];
+
+  try {
+    await navigator.clipboard.writeText(lines.join("\n"));
+    fbElements.toast.textContent = "คัดลอกสรุป Feedback ลงคลิปบอร์ดแล้ว!";
+  } catch {
+    fbElements.toast.textContent = "เบราว์เซอร์ไม่รองรับการคัดลอกอัตโนมัติ";
+  }
+  setTimeout(() => { fbElements.toast.textContent = ""; }, 3000);
+});
+
+fbElements.clearBtn.addEventListener("click", () => {
+  if (feedbackItems.length === 0) return;
+  feedbackItems = [];
+  saveFeedback();
+  renderFeedback();
+  fbElements.toast.textContent = "ล้างข้อมูล Feedback ทั้งหมดแล้ว";
+  setTimeout(() => { fbElements.toast.textContent = ""; }, 2500);
+});
+
+renderFeedback();
+  </script>
+</body>
+</html>
